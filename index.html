@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>王都争奪戦 練習盤</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap">
+<style>
+/* VOICE: 本物の王都争奪戦（王国内）の画面を、録画で確かめた配置・言葉で写した練習台。絵は独自。録画で決まらない値は「仮」。
+   IDEA: 王国#133 の王都のまわりのワールドマップそのもの。3同盟の城、王都、斜め4隅の弩砲、点線の行軍。
+   PICTURE: 画面いっぱいのマップ（canvas）。王都の上に占領率の板、城から王都へ伸びる点線と部隊。
+   COLOUR and TYPE: うす紫の雪原、自分の同盟は青い屋根と緑の名前、ほかの同盟は桃色の屋根。水色のボタン。M PLUS Rounded 1c の太字に黒いふち。
+   LAYOUT: 左上に領主と部隊状況、右上にイベント・王都・VS、左下に丸ボタンと軽量化モード、右下に同盟・メール・所持品、下に英雄・チャット・城塞。 */
+:root{--ink:#1d2235;--muted:#5d6577;--gold:#f2b632;--panel:rgba(36,42,58,.80);--panel2:rgba(36,42,58,.6);
+ --f:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;
+ --o:0 0 2px #1d2235,1px 1px 0 #1d2235,-1px 1px 0 #1d2235,1px -1px 0 #1d2235,-1px -1px 0 #1d2235,0 2px 2px rgba(0,0,0,.35);color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;overflow:hidden}
+[hidden]{display:none!important}
+body{margin:0;background:#bdbcd9;color:#fff;font-family:var(--f);font-weight:800;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-text-size-adjust:100%}
+#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+button{font-family:var(--f);font-weight:800;color:#fff;border:none;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button:disabled{filter:grayscale(1);opacity:.45;cursor:default}
+.o{text-shadow:var(--o)}.n{font-variant-numeric:tabular-nums}
+.prov{display:inline-block;background:#3a3214;color:#f2d15c;border:1px solid #f2d15c;border-radius:3px;font-size:10px;padding:0 3px;line-height:1.35;font-weight:700;text-shadow:none;vertical-align:1px}
+svg{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="cv"></canvas>
+
+<style>
+/* 左上：領主・部隊状況 */
+.lord{position:fixed;left:max(4px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 6px);z-index:2;display:flex;gap:5px;align-items:flex-start}
+.ava{width:46px;height:46px;border-radius:7px;border:2px solid #e9eef6;background:#5a3f8f;position:relative;overflow:hidden;flex:none}
+.ava svg{width:100%;height:100%}
+.ava b{position:absolute;left:0;bottom:0;background:#2a3346;font-size:12px;padding:0 4px;border-radius:0 6px 0 0;text-shadow:var(--o)}
+.avc{display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+.ava{border-color:#c9a0ff!important;box-shadow:0 0 0 1px #3a2466}
+.apb{display:flex;align-items:center;width:62px;margin-left:-2px}.apb svg{width:15px;height:15px;flex:none;margin-right:-3px;position:relative;z-index:1}
+.apbar{flex:1;height:12px;border-radius:6px;background:#1a1f2c;border:1px solid #0009;position:relative;overflow:hidden}.apbar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#7fe86a,#2fa83a)}.apbar span{position:relative;display:block;text-align:center;font-size:10px;line-height:11px;text-shadow:var(--o)}
+.resrow{display:flex;gap:3px}.rs{display:flex;align-items:center;gap:1px;background:rgba(30,36,52,.72);border-radius:9px;height:19px;padding:0 6px 0 1px;font-size:11.5px;text-shadow:var(--o)}.rs svg{width:17px;height:17px}
+.gem{position:fixed;right:max(4px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 6px);z-index:2;display:flex;align-items:center;gap:2px;background:rgba(30,36,52,.72);border:1.5px solid #ffcf5a;border-radius:10px;height:22px;padding:0 7px 0 3px;font-size:12px;text-shadow:var(--o)}.gem svg{width:17px;height:17px}
+.homeb{position:fixed;left:calc(max(4px,env(safe-area-inset-left,0px)) + 132px);top:calc(env(safe-area-inset-top,0px) + 66px);z-index:3;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle at 45% 35%,#6cc4e4,#2b7fa8);border:2.5px solid #e6f7fd;box-shadow:0 2px 5px rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:2px}
+.homeb svg{width:22px;height:22px}.homeb .km{font-size:9.5px;line-height:1;margin-top:1px;text-shadow:var(--o)}
+.lstat{display:flex;flex-direction:column;gap:2px}
+.pw{display:flex;align-items:center;gap:4px;background:rgba(30,36,52,.72);border-radius:10px;padding:1px 10px 1px 4px;font-size:13px;height:21px;width:fit-content;text-shadow:var(--o)}
+.pw svg{width:15px;height:15px}
+.stat{position:fixed;left:max(4px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 118px);width:min(48vw,200px);display:flex;flex-direction:column;gap:3px;z-index:2}
+.ph{width:100%;background:var(--panel);border-radius:5px;padding:3px 8px;font-size:13px;display:flex;justify-content:space-between;align-items:center;min-height:28px;text-align:left}
+.row{background:var(--panel);border-radius:5px;padding:3px;display:flex;align-items:center;gap:5px;font-size:10.5px;min-height:46px;width:100%;text-align:left}
+.face{width:40px;height:40px;border-radius:5px;flex:none;overflow:hidden;border:2px solid #f2a33a;background:#3a4556}
+.face svg{width:100%;height:100%}
+.row .tx{flex:1;min-width:0;line-height:1.15}
+.row .tx small{display:block;font-size:9.5px;font-weight:700;color:#dfe4ee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbar{position:relative;height:15px;border-radius:3px;background:#1a1f2c;overflow:hidden;margin-top:2px;border:1px solid #0008}
+.tbar>i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#5fe07a,#2aa44a)}.tbar>i.w{background:linear-gradient(#ffd36b,#e0951a)}.tbar>i.r{background:linear-gradient(#ff8b6e,#d03a28)}
+.tbar>span{position:relative;display:block;text-align:center;font-size:10px;line-height:14px}
+.lx{display:flex;flex-direction:column;gap:3px;align-items:flex-start}.buffs{display:flex;flex-direction:column;flex-wrap:wrap;gap:2px 3px;max-height:32px;align-content:flex-start}.bf{font-size:10px;padding:0 5px;border-radius:8px;height:15px;line-height:15px;white-space:nowrap;font-weight:800;text-shadow:var(--o)}.bf.r{background:#b8452f}.bf.b{background:#2f7fd6}
+.spd{background:rgba(30,36,52,.8);border:1.5px solid #ffd36b;border-radius:10px;font-size:12px;padding:1px 8px;height:22px;color:#ffd36b}
+.go.dis{filter:grayscale(.9) brightness(.85)}
+.hexb{width:34px;height:34px;flex:none;display:grid;place-items:center;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);background:linear-gradient(#64d3e8,#2a98ba)}
+.hexb svg{width:19px;height:19px}
+</style>
+<div class="lord">
+  <div class="avc"><div class="ava"><svg viewBox="0 0 46 46"><rect width="46" height="46" fill="#6b4fa8"/><path d="M8 40 Q8 22 23 20 Q38 22 38 40Z" fill="#8f6fd0"/><path d="M11 18 L14 6 L20 15Z M35 18 L32 6 L26 15Z" fill="#8f6fd0"/><circle cx="23" cy="24" r="10" fill="#f3d9c4"/><circle cx="19" cy="23" r="1.6" fill="#2a2a3a"/><circle cx="27" cy="23" r="1.6" fill="#2a2a3a"/><path d="M20 28 Q23 30 26 28" stroke="#2a2a3a" stroke-width="1.3" fill="none"/></svg><b class="n">20</b></div>
+    <div class="apb"><svg viewBox="0 0 16 16"><path d="M9 1 L3 9 H8 L7 15 L13 6 H8Z" fill="#ffd34a" stroke="#7a4a00" stroke-width=".8"/></svg><span class="apbar"><i id="apfill"></i><span class="n" id="ap">88</span></span></div></div>
+  <div class="lstat">
+    <div class="resrow">
+      <span class="rs"><svg viewBox="0 0 20 20"><rect x="2" y="6" width="16" height="8" rx="4" fill="#d9822b" stroke="#7a3f10" stroke-width="1"/><ellipse cx="16" cy="10" rx="2.6" ry="4" fill="#f3c27a" stroke="#7a3f10" stroke-width="1"/><circle cx="16" cy="10" r="1.2" fill="#c07a30"/></svg><span class="n">4.1M</span></span>
+      <span class="rs"><svg viewBox="0 0 20 20"><path d="M4 15 Q2 9 7 6 Q12 3 16 6 Q19 9 16 13 Q12 17 4 15Z" fill="#b5652e" stroke="#5c2a10" stroke-width="1"/><path d="M6 13 Q5 9 9 7" stroke="#e8a46a" stroke-width="1.6" fill="none"/><rect x="13" y="12" width="5" height="3" rx="1.5" fill="#f4ead8" stroke="#5c2a10" stroke-width=".8"/></svg><span class="n">4.6M</span></span>
+      <span class="rs"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5" fill="#f5c330" stroke="#a5700a" stroke-width="1.2"/><circle cx="10" cy="10" r="4.6" fill="none" stroke="#fff2b0" stroke-width="1.2"/></svg><span class="n">250.4K</span></span>
+    </div>
+    <div class="pwrow"><div class="pw"><svg viewBox="0 0 16 16"><path d="M3 13 L13 3 M5 3 L13 11" stroke="#e8edf5" stroke-width="2.2" stroke-linecap="round"/><path d="M2 12 L4 14 M12 14 L14 12" stroke="#ffd36b" stroke-width="2" stroke-linecap="round"/></svg><span class="n" id="mypw">20,816,095</span></div><div class="spdbar" id="spdBar" role="group" aria-label="速さ"><button data-sp="p" aria-label="一時停止"><svg viewBox="0 0 20 20" width="16" height="16"><rect x="4" y="3" width="4.2" height="14" rx="1" fill="currentColor"/><rect x="11.8" y="3" width="4.2" height="14" rx="1" fill="currentColor"/></svg></button><button data-sp="1">×1</button><button data-sp="5">×5</button><button data-sp="20">×20</button><button data-sp="60">×60</button></div></div>
+    <div class="lx"><div class="buffs" id="buffs"></div></div>
+  </div>
+</div>
+<div class="gem"><svg viewBox="0 0 20 20"><path d="M3 8 L7 3 H13 L17 8 L10 17Z" fill="#e8384f" stroke="#7a0f1e" stroke-width="1"/><path d="M3 8 H17 M7 3 L10 8 L13 3 M10 8 V17" stroke="#ff9aa8" stroke-width=".8" fill="none"/></svg><span class="n">46,706</span></div>
+<button class="homeb" id="bHome" aria-label="自分の城へ"><svg viewBox="0 0 24 24"><path d="M3 11 L12 3 L21 11 V21 H14 V15 H10 V21 H3Z" fill="#fff"/></svg><span class="km n" id="homeKm">0 km</span></button>
+<div class="stat" id="stat"></div>
+
+<style>
+/* 右上：イベント・王都・VS */
+.rtop{position:fixed;right:max(4px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 34px);z-index:2;display:flex;flex-direction:column;gap:6px;align-items:center}
+.ev{width:50px;display:flex;flex-direction:column;align-items:center}
+.evi{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.evi svg{width:46px;height:46px}
+.evl{font-size:11px;margin-top:-6px;text-shadow:var(--o)}
+.evt{font-size:11px;background:rgba(30,36,52,.78);border-radius:4px;padding:0 4px;margin-top:1px}
+</style>
+<div class="rtop">
+  <button class="ev" id="bEvent" aria-label="イベント"><span class="evi"><svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="20" fill="#f6b73c" stroke="#fff" stroke-width="2"/><path d="M13 27 L28 14 L31 30Z" fill="#fff"/><rect x="11" y="25" width="8" height="7" rx="2" fill="#e05a3a"/></svg></span><span class="evl">イベント</span></button>
+  <button class="ev" id="bCap" aria-label="王都"><span class="evi"><svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="20" fill="#f2b632" stroke="#fff" stroke-width="2"/><path d="M11 30 L13 15 L19 22 L23 12 L27 22 L33 15 L35 30Z" fill="#fff3c4" stroke="#a66a00" stroke-width="1.5"/><rect x="12" y="30" width="22" height="4" rx="1" fill="#a66a00"/></svg></span><span class="evl">王都</span><span class="evt n" id="capClock">--:--:--</span></button>
+  <button class="ev" id="bVS" aria-label="同盟対決"><span class="evi"><svg viewBox="0 0 46 46"><rect x="4" y="6" width="38" height="34" rx="8" fill="#f2b632" stroke="#fff" stroke-width="2"/><text x="23" y="31" text-anchor="middle" font-size="18" font-weight="900" fill="#d9372a" font-family="sans-serif">VS</text></svg></span></button>
+</div>
+
+<style>
+/* 左下：丸ボタン・軽量化モード */
+.lcol{position:fixed;left:max(6px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 82px);display:flex;flex-direction:column;gap:9px;z-index:2;align-items:flex-start}
+.cb{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 45% 35%,#5aa2c4,#2b6f94);border:2px solid #d9f2fb;box-shadow:0 2px 4px rgba(0,0,0,.4);display:grid;place-items:center;position:relative}
+.cb svg{width:22px;height:22px}
+.lite{display:flex;align-items:center;gap:5px;background:rgba(30,36,52,.7);border-radius:6px;padding:3px 9px 3px 4px;font-size:12px;min-height:30px}
+.lite i{width:18px;height:18px;border-radius:4px;background:#1f9a4a;display:grid;place-items:center;font-style:normal;font-size:13px;color:#fff}
+.lite.off i{background:#56627a;color:transparent}
+/* 右下：同盟・メール・所持品 */
+.rcol{position:fixed;right:max(6px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 82px);display:flex;flex-direction:column;gap:8px;align-items:center;z-index:2}
+.alarmw{display:flex;flex-direction:column;align-items:center}
+.alarm{width:42px;height:38px;border-radius:8px;background:linear-gradient(#ff7a68,#c42a1e);border:2px solid #fff;display:grid;place-items:center;animation:pulse .6s ease-in-out infinite alternate}
+.rally{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 45% 38%,#ff6a5e,#d7262a 62%,#a8161b);border:2.5px solid #ffd0cc;box-shadow:0 0 8px 2px rgba(255,60,50,.55),0 2px 4px rgba(0,0,0,.4);display:grid;place-items:center;padding:0}
+.rally svg{width:36px;height:36px}
+.ctab{display:flex;align-items:center;gap:5px;position:relative}
+.ctabb{position:absolute;right:52px;top:4px;width:42px;height:40px;border-radius:6px;background:linear-gradient(#ff9a4a,#e0531e);border:2px solid #ffe2b8;box-shadow:0 2px 4px rgba(0,0,0,.4);display:grid;place-items:center;padding:0}
+.ctabb::after{content:"";position:absolute;right:-8px;top:12px;border:7px solid transparent;border-left:7px solid #ffe2b8;border-right:0}
+.ctabb svg{width:28px;height:28px}
+.sqb .dot,.dot{position:absolute;right:-4px;top:-4px;width:12px;height:12px;border-radius:50%;background:#e8352a;border:1.5px solid #fff}
+.vign{position:fixed;inset:0;z-index:1;pointer-events:none;box-shadow:inset 0 0 40px 12px rgba(230,40,30,.55);animation:pulse2 .8s ease-in-out infinite alternate}@keyframes pulse2{from{opacity:.55}to{opacity:1}}
+.alarm svg{width:26px;height:26px}
+.alt{margin-top:-5px;font-size:11px;background:rgba(30,36,52,.8);border-radius:4px;padding:0 4px}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.08)}}
+.sqb{width:44px;height:48px;border-radius:9px;background:linear-gradient(#4aa6c8,#2c7ea6);border:2px solid #bfe8f6;box-shadow:0 2px 4px rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.sqb svg{width:26px;height:22px}
+.sqb span{font-size:10px;line-height:1.1;margin-top:1px}
+/* 下：英雄・チャット・城塞 */
+.bottom{position:fixed;left:0;right:0;bottom:0;z-index:2;display:grid;grid-template-columns:70px minmax(0,1fr) 70px;align-items:end;padding:0 max(2px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(2px,env(safe-area-inset-left,0px))}
+.bb{height:68px;border-radius:10px 10px 0 0;background:linear-gradient(#78d6ea,#2f9cc0 60%,#2582a6);border:2px solid #c9f1fb;border-bottom:none;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:4px;position:relative}
+.bb svg{width:42px;height:38px;position:absolute;top:-14px}
+.chat{background:rgba(36,42,58,.86);height:54px;padding:5px 8px;font-size:11px;line-height:1.5;overflow:hidden;font-weight:700;text-align:left;color:#fff}
+.chat div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat .y{color:#ffd36b}.chat .b{color:#9fd6ff}.chat .g{color:#8ff0a0}
+.chat{position:relative;overflow:visible!important}.chat .ot{position:absolute;right:4px;top:-19px;font-size:11px;background:#c98314;border:1px solid #ffe3a3;border-radius:5px 5px 0 0;padding:0 7px;line-height:17px;text-shadow:var(--o);white-space:nowrap;max-width:calc(100% - 8px);overflow:hidden;text-overflow:ellipsis}
+/* 作戦（指揮官モード）：チャット欄を押すと出る */
+.ord{position:fixed;left:max(4px,env(safe-area-inset-left,0px));right:max(4px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 72px);z-index:5;background:#1c2130;border:2px solid #6f7fa3;border-radius:10px;padding:6px 7px 8px;max-height:64vh;overflow:auto;-webkit-overflow-scrolling:touch;box-shadow:0 4px 14px rgba(0,0,0,.45);max-width:560px;margin:0 auto}
+.ord .oh{display:flex;align-items:center;justify-content:space-between;font-size:15px;text-shadow:var(--o);padding:0 2px 4px}
+.ord .ox{width:40px;height:36px;border-radius:8px;background:#56627a;font-size:20px}
+.ord .ost{font-size:11px;color:#dfe4ee;line-height:1.5;padding:0 2px 4px}
+.ord .osec{font-size:11px;color:#ffd36b;margin:5px 2px 3px;font-weight:800}
+.ogrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px}
+.obtn{min-height:50px;border-radius:8px;background:linear-gradient(#5d6c8c,#46536f);border:1px solid #8b99b8;padding:4px 7px;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:1px}
+.obtn b{font-size:13px;text-shadow:var(--o);font-weight:900}.obtn small{font-size:10px;color:#e3e8f2;line-height:1.3;font-weight:700}
+.obtn.on{background:linear-gradient(#ffd36b,#e0951a);border-color:#fff3c4}.obtn.on small{color:#3a2a05}
+.obtn.r{background:linear-gradient(#e86a55,#b8452f)}.obtn.y{background:linear-gradient(#c79a2a,#9a7210)}
+.obtn.wide{width:100%;margin-top:6px;align-items:center}
+.ord .olog{font-size:11px;line-height:1.55;max-height:30vh;overflow:auto;font-weight:700}.ord .olog .y{color:#ffd36b}.ord .olog .b{color:#9fd6ff}
+.ord .onote{font-size:11px;color:#dfe4ee;margin:6px 2px;line-height:1.5;font-weight:700}
+/* 速さ（練習盤だけの部品）：下の真ん中 */
+.pwrow{display:flex;align-items:center;gap:4px}
+.spdbar{display:flex;gap:1px;padding:1px;margin-top:3px;border-radius:9px;background:rgba(30,36,52,.72);border:1px solid rgba(255,207,90,.55);height:21px;align-items:center}
+.spdbar button{min-width:24px;height:17px;border-radius:7px;font-size:10.5px;font-weight:900;color:#fff;text-shadow:var(--o);padding:0 3px;display:grid;place-items:center;background:transparent}
+.spdbar button svg{width:10px;height:10px}
+.spdbar button.on{background:linear-gradient(#ffe48a,#f0a320);color:#3a2400;text-shadow:none}
+/* チャットの行：名前と本文 */
+.cl .nm{color:#9fd6ff}.cl .tx{color:#fff}.cl.y .nm,.cl.y .tx{color:#ffd36b}.cl.g .nm,.cl.g .tx{color:#8ff0a0}.cl.c .nm{color:#ffb84d}.cl.c .tx{color:#ffe7b3}
+.chat{font-size:12px;line-height:1.45}
+.chat .cl:last-child{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ord .olog{max-height:150px;overflow:auto;-webkit-overflow-scrolling:touch;background:rgba(0,0,0,.28);border-radius:7px;padding:3px 7px;font-size:12.5px;line-height:1.5;margin:0 0 6px;font-weight:700}
+.ord.me .olog{max-height:52vh}
+.ord .olog .cl{white-space:normal;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.ord .olog .cl.c{background:rgba(255,184,77,.13);border-left:3px solid #ffb84d;padding-left:6px;border-radius:3px;margin:2px 0}
+.otabs{display:flex;gap:3px;align-items:flex-end;padding:0 4px;margin-top:2px;border-bottom:3px solid #e0951a}
+.otab{flex:1;height:34px;border-radius:9px 9px 0 0;background:linear-gradient(#4a5672,#38425a);border:1px solid #6f7fa3;border-bottom:none;font-size:13.5px;font-weight:900;text-shadow:var(--o);color:#cfd6e6;display:flex;align-items:center;justify-content:center;gap:3px;padding:0 2px}
+.otab i{display:grid;place-items:center;width:16px;height:16px;flex:none;opacity:.75}.otab i svg{width:16px;height:16px}
+.otab.on{height:39px;background:linear-gradient(#ffe48a,#e0951a);color:#fff;border-color:#fff3c4}.otab.on i{opacity:1}
+.obody{background:#262e43;border:1px solid #6f7fa3;border-top:none;border-radius:0 0 9px 9px;padding:7px 6px 6px}
+.ogrid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.ogrid3 .obtn,.ogrid .obtn{min-height:46px;align-items:center;text-align:center}
+/* 同盟戦争 */
+.screen.ally .bdy{background:#f7eff1;color:#222}
+.wc{background:#dfe4f2;border:1px solid #c3cbe0;border-radius:8px;padding:8px 9px;display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:6px;font-size:12.5px;font-weight:800;color:#2a2f3c;line-height:1.7}
+.wc .wh{display:flex;align-items:center;gap:4px;font-size:14px;color:#c4332a}.wc .sw{display:inline-grid;width:20px;height:20px;border-radius:5px;background:#d9372a;place-items:center}.wc .sw svg{width:15px;height:15px}
+.wc .chips{display:flex;gap:6px;margin-top:3px}.wc .chips span{background:#c9d1e6;border-radius:5px;padding:0 8px}
+.wc .wr{text-align:center;font-size:12px;display:flex;flex-direction:column;align-items:center}.wc .wr svg{width:84px;height:72px}.wc .lnk{color:#1f6fd0;text-decoration:underline;font-size:12px;font-weight:900;background:none}
+.rc{background:#dfe4f2;border:1px solid #c3cbe0;border-radius:8px;padding:6px;display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:6px;color:#222}
+.rc .ld{display:flex;gap:7px;align-items:center;background:#cdd4e9;border-radius:6px;padding:4px 5px}.rc .ld b{font-size:13.5px}
+.rc .pf{width:42px;height:42px;border-radius:7px;overflow:hidden;border:2px solid #a77cf0;flex:none}.rc .pf svg,.rc .sl svg{width:100%;height:100%}
+.rc .stt{color:#1d9a3a;font-size:11.5px;font-weight:900;line-height:1.35}
+.rc .slots{display:flex;gap:5px;margin:6px 0 3px}.rc .sl{width:40px;height:40px;border-radius:6px;background:#c3cadf;overflow:hidden;display:grid;place-items:center;border:1px solid #aab3cc}
+.rc .sl.add{background:#eef1f8}.rc .sl.add svg{width:26px;height:26px}.rc .sl.add[disabled] svg{opacity:.35}
+.rc .cnt{font-size:12px;font-weight:800;color:#333}
+.rc .rcr{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:12px}.rc .atk{display:flex;align-items:center;gap:2px;font-weight:900;color:#333}.rc .atk svg{width:15px;height:15px;filter:invert(1) brightness(.3)}
+.rc .tim svg{width:70px;height:60px}.rc .km{color:#1d9a3a;font-weight:900}
+.emp{color:#666;text-align:center;padding:30px 0;font-weight:800}
+/* 集結地点のボタン（転移のひし形の隣） */
+/* タイトル */
+.screen.title{background:radial-gradient(ellipse at 50% 30%,rgba(60,74,110,.75),rgba(14,18,30,.92));justify-content:center;align-items:center}
+.tbox{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(86vw,340px)}
+.tbox .t1{font-size:40px;font-weight:900;color:#ffe08a;text-shadow:0 3px 0 #8a4a0a,0 0 12px rgba(0,0,0,.6);letter-spacing:2px}
+.tbox .t2{font-size:16px;color:#dfe8ff;margin:-10px 0 14px;text-shadow:var(--o)}
+.mode{width:100%;min-height:78px;border-radius:14px;display:flex;align-items:center;gap:14px;padding:8px 16px;text-align:left;border:2px solid #fff8;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.mode.me{background:linear-gradient(#78d6ea,#2f9cc0 60%,#2582a6)}.mode.cmd{background:linear-gradient(#ffcf6a,#e8901c 60%,#c4700f)}
+.mode .mi{width:54px;height:54px;border-radius:10px;overflow:hidden;flex:none;display:grid;place-items:center;background:rgba(0,0,0,.25);border:2px solid #fff}.mode .mi svg{width:100%;height:100%}
+.mode b{display:block;font-size:22px;text-shadow:var(--o)}.mode small{display:block;font-size:13px;color:#fff;text-shadow:var(--o);font-weight:800}
+/* 帯の通知・争奪中の吹き出し */
+.strip{position:fixed;left:0;right:0;top:62%;z-index:4;pointer-events:none;display:flex;flex-direction:column;gap:2px;align-items:center}
+.strip div{width:100%;background:linear-gradient(90deg,rgba(20,24,36,0),rgba(20,24,36,.72) 15%,rgba(20,24,36,.72) 85%,rgba(20,24,36,0));text-align:center;font-size:14px;padding:4px 0;text-shadow:var(--o)}
+.contest{position:fixed;right:calc(max(6px,env(safe-area-inset-right,0px)) + 56px);bottom:calc(env(safe-area-inset-bottom,0px) + 194px);z-index:2;background:#fff;color:var(--ink);border-radius:8px;padding:5px 9px 5px 6px;display:flex;gap:7px;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.35);font-size:11px;line-height:1.35;max-width:170px}
+.contest svg{width:34px;height:34px;flex:none}
+.contest b{color:#d9372a;font-size:13px;display:block}
+.contest::after{content:"";position:absolute;right:-9px;top:50%;margin-top:-9px;border:9px solid transparent;border-left:9px solid #fff;border-right:0}
+</style>
+<div class="lcol">
+  <button class="cb" id="bGoCap" aria-label="王都へ"><svg viewBox="0 0 24 24"><path d="M12 2 C7 2 4 6 4 10 C4 16 12 22 12 22 S20 16 20 10 C20 6 17 2 12 2Z" fill="#fff"/><circle cx="12" cy="10" r="3.5" fill="#2b6f94"/></svg></button>
+  <button class="lite o" id="bLite"><i>✓</i>軽量化モード</button>
+</div>
+<div class="rcol">
+  <div id="alarmBox" hidden class="alarmw"><div class="alarm"><svg viewBox="0 0 26 26"><path d="M13 3 L24 22 H2Z" fill="#fff"/><rect x="11.8" y="9" width="2.4" height="7" fill="#c42a1e"/><circle cx="13" cy="18.6" r="1.4" fill="#c42a1e"/></svg></div><span class="alt n" id="alarmT">00:00</span></div>
+  <button class="rally" id="bRally" hidden aria-label="集結"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="12.5" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M20 3 V10 M20 30 V37 M3 20 H10 M30 20 H37" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M14 19 Q14 12 20 12 Q26 12 26 19 Q26 22 24 23 V26 H16 V23 Q14 22 14 19Z" fill="#fff"/><circle cx="17.6" cy="19" r="1.9" fill="#d7262a"/><circle cx="22.4" cy="19" r="1.9" fill="#d7262a"/><path d="M18 26 V24 M20 26 V24 M22 26 V24" stroke="#d7262a" stroke-width="1"/></svg></button>
+  <div class="ctab"><button class="ctabb" id="contestTab" hidden aria-label="争奪中"><svg viewBox="0 0 30 30"><path d="M6 6 L22 22 M24 6 L8 22" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M4 22 L8 26 M26 22 L22 26" stroke="#ffe08a" stroke-width="3" stroke-linecap="round"/></svg></button><button class="sqb" id="bAlly"><svg viewBox="0 0 26 22"><path d="M13 2 L22 6 V12 C22 17 13 21 13 21 C13 21 4 17 4 12 V6Z" fill="#fff"/></svg><span>同盟</span><i class="dot" id="allyDot" hidden></i></button></div>
+  <button class="sqb" id="bMail"><svg viewBox="0 0 26 22"><rect x="3" y="4" width="20" height="14" rx="2" fill="#fff"/><path d="M3 5 L13 12 L23 5" stroke="#2c7ea6" stroke-width="2" fill="none"/></svg><span>メール</span></button>
+  <button class="sqb" id="bBag"><svg viewBox="0 0 26 22"><rect x="4" y="7" width="18" height="13" rx="3" fill="#fff"/><path d="M9 7 V5 C9 3 17 3 17 5 V7" stroke="#fff" stroke-width="2" fill="none"/></svg><span>所持品</span></button>
+</div>
+<div class="contest" id="contest" hidden><svg viewBox="0 0 34 34"><rect x="5" y="12" width="24" height="16" rx="2" fill="#9aa3b5"/><path d="M5 12 L9 5 L13 12 L17 4 L21 12 L25 5 L29 12Z" fill="#c9cfdb"/><rect x="14" y="19" width="6" height="9" fill="#5d6577"/></svg><div><b>争奪中</b>争奪目標：#133 Lv.7 王都</div></div>
+<div class="vign" id="vign" hidden></div>
+<div class="strip" id="strip"></div>
+<div class="ord" id="ord" hidden></div>
+<div class="bottom">
+  <button class="bb o" id="bHero"><svg viewBox="0 0 42 38"><path d="M6 36 L8 8 L21 3 L34 8 L36 36Z" fill="#7a4fd0" stroke="#fff" stroke-width="2"/><path d="M13 16 L21 11 L29 16 L27 26 L15 26Z" fill="#ffd36b"/></svg>英雄</button>
+  <button class="chat" id="chat" aria-label="チャット"></button>
+  <button class="bb o" id="bCastle"><svg viewBox="0 0 42 38"><rect x="7" y="14" width="28" height="22" fill="#d6dbe6" stroke="#fff" stroke-width="2"/><path d="M7 14 L7 6 L12 6 L12 10 L18 10 L18 6 L24 6 L24 10 L30 10 L30 6 L35 6 L35 14Z" fill="#b9c0cf"/><rect x="17" y="24" width="8" height="12" fill="#5d6577"/></svg>城塞</button>
+</div>
+
+<style>
+/* タップしたときのカードと丸ボタン */
+.ring{position:fixed;z-index:4;pointer-events:none}
+.card{position:fixed;pointer-events:auto;background:#fff;color:var(--ink);border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.4);width:252px;overflow:hidden;padding:6px}
+.card .hd{padding:2px 4px 6px;font-size:14px;display:flex;align-items:center;gap:6px}
+.card .hd .i{width:17px;height:17px;border-radius:50%;background:#7b8496;color:#fff;font-size:11px;display:grid;place-items:center;flex:none}
+.card .hd .sh{margin-left:auto;display:flex;gap:4px}
+.card .hd .sh i{width:24px;height:24px;border-radius:5px;background:linear-gradient(#5ad0e6,#2a98ba);display:grid;place-items:center}
+.card .bd{background:#eceef3;border-radius:7px;padding:7px 8px;font-size:12px;line-height:1.55;font-weight:700}
+.card .bd .kv{display:flex;justify-content:space-between;gap:8px}
+.card .bd .kv span:last-child{font-weight:800;text-align:right}
+.card .gray{background:#d9dce4;border-radius:5px;text-align:center;padding:6px 4px;font-size:13px;margin-bottom:6px}
+.card .note{color:#5d6577;font-size:11.5px;line-height:1.55;text-align:center}
+.card .like{text-align:center;padding-top:5px;font-size:13px}
+.card .like i{color:#e8475f;font-style:normal}
+.card .pcts{display:flex;flex-direction:column;gap:3px;margin-top:5px}
+.card .pc{display:grid;grid-template-columns:44px minmax(0,1fr) 54px;gap:5px;align-items:center;font-size:11.5px}
+.card .pc .bar{height:10px;border-radius:5px;background:#c9ced9;overflow:hidden}.card .pc .bar i{display:block;height:100%}
+.card .pc span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.btns{position:fixed;pointer-events:auto;display:flex;gap:14px;justify-content:center}
+.rb{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.45)}
+.rb svg{width:28px;height:28px}
+.rb.r{background:radial-gradient(circle at 45% 35%,#ff8a74,#d9372a)}
+.rb.b{background:radial-gradient(circle at 45% 35%,#8fd8ff,#1f78d0)}
+.rb.g{background:radial-gradient(circle at 45% 35%,#7fe08f,#22a046)}
+.rb.p{background:radial-gradient(circle at 45% 35%,#c9a4ff,#7a45cf)}
+/* 転移 */
+.relo{position:fixed;z-index:4;width:0;height:0;pointer-events:none}
+.relo button{pointer-events:auto}
+.relo .rgo{position:absolute;left:-27px;top:-112px;width:54px;height:54px;border-radius:10px;background:rgba(52,58,78,.82);border:2px solid rgba(255,255,255,.75);box-shadow:0 2px 6px rgba(0,0,0,.4);display:grid;place-items:center}
+.relo .rgo svg{width:30px;height:30px}
+.relo .lb{position:absolute;left:-40px;width:80px;top:-14px;text-align:center;font-size:13px;text-shadow:var(--o)}
+.relo .rgo.tpb{left:-63px}.relo .rgo.rpb{left:9px;background:rgba(98,60,170,.85)}
+.relo .lb.tpl{left:-76px;top:-52px}.relo .lb.rpl{left:-4px;top:-52px}
+.relo .xy{position:absolute;left:-60px;width:120px;top:4px;text-align:center;font-size:11px;color:#7dfc96;text-shadow:var(--o);white-space:nowrap}
+</style>
+<div class="ring" id="ring" hidden></div>
+<div class="relo" id="relo" hidden></div>
+
+<style>
+/* 出撃 */
+body.sortie .lord,body.sortie .spdbar,body.sortie .gem,body.sortie .homeb,body.sortie .vign,body.sortie .stat,body.sortie .rtop,body.sortie .lcol,body.sortie .rcol,body.sortie .bottom,body.sortie .contest{display:none!important}
+.tray{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:0 max(8px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 8px) max(8px,env(safe-area-inset-left,0px))}
+.trayin{background:rgba(60,66,82,.92);border-radius:8px;padding:8px;max-width:440px;margin:0 auto}
+.slots{display:flex;gap:8px;align-items:flex-end}
+.slot{width:70px;height:70px;border-radius:8px;border:2px solid #fff6;position:relative;overflow:hidden;background:#3a4556;flex:none}
+.slot svg{width:100%;height:100%}
+.slot.sel{border-color:#ffd36b;box-shadow:0 0 0 2px #ffd36b}
+.slot .no{position:absolute;left:3px;bottom:3px;background:rgba(30,36,52,.75);border-radius:4px;font-size:12px;padding:0 5px}
+.slot .st{position:absolute;left:0;right:0;top:0;font-size:10px;background:rgba(0,0,0,.6);text-align:center}
+.slot.out{opacity:.5}
+.slot .hb{position:absolute;left:2px;top:4px;bottom:4px;width:5px;border-radius:3px;background:#1a1f2c}.slot .hb i{position:absolute;left:0;right:0;bottom:0;border-radius:3px;background:#4fd06a}
+.stam{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:13px}
+.stam .bar2{flex:1;margin:0;height:16px;background:#1a1f2c}
+.xbtn{margin-left:auto;background:#56627a;border-radius:8px;padding:0 12px;height:40px;font-size:13px}
+.spop{position:fixed;z-index:6;left:50%;transform:translateX(-50%);width:min(92vw,350px);background:#fff;color:var(--ink);border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.45);padding:10px}
+.heroes{display:flex;gap:5px;justify-content:center}
+.hero{width:56px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.hero .pf{width:56px;height:56px;border-radius:6px;overflow:hidden;position:relative;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.hero .pf svg{width:100%;height:100%}
+.hero .lv{position:absolute;left:0;right:0;bottom:0;font-size:10px;text-align:center;background:linear-gradient(transparent,rgba(0,0,0,.55));text-shadow:var(--o);color:#fff}
+.hero .cp{width:100%;height:12px;border-radius:3px;background:linear-gradient(#5fe07a,#2aa44a);font-size:9px;text-align:center;line-height:12px;color:#fff;text-shadow:var(--o)}
+.tsol{text-align:center;font-size:13px;margin-top:8px}
+.bar2{height:14px;border-radius:7px;background:#c9ced9;overflow:hidden;position:relative}
+.bar2>i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#5fe07a,#2aa44a)}
+.bar2>span{position:relative;display:block;text-align:center;font-size:10px;line-height:14px;color:#fff;text-shadow:var(--o)}
+.tsrow{display:flex;align-items:center;gap:4px}
+.tsrow svg.hm{width:34px;height:30px;flex:none}
+.tsrow .bar2{flex:1;height:20px;border-radius:10px}.tsrow .bar2>span{font-size:12px;line-height:20px;text-align:right;padding-right:8px}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;border-radius:6px;margin-top:8px;overflow:hidden;font-size:14px}
+.vs>span{padding:5px 8px;display:flex;align-items:center;gap:5px}
+.vs>span:first-child{background:linear-gradient(90deg,#d6dbe6,#e8ebf2)}
+.vs>span:last-child{background:linear-gradient(90deg,#f4dcdc,#f0c9c4);justify-content:flex-end}
+.vs .c{font-size:18px;font-weight:900;color:#2f6fc4;padding:0 4px;background:linear-gradient(90deg,#e8ebf2,#f4dcdc);font-style:italic}
+.vs .c b{color:#d9372a}
+.verdict{text-align:center;font-size:13px;margin:7px 0;color:#c4700f;display:flex;align-items:center;justify-content:center;gap:5px}
+.verdict.w{color:#1b8a3b}.verdict.l{color:#c0392b}
+.gorow{display:flex;gap:10px;align-items:center;justify-content:center}
+.go{min-width:150px;min-height:52px;border-radius:9px;background:linear-gradient(#78d6ea,#2f9cc0 60%,#2582a6);border:2px solid #c9f1fb;box-shadow:0 3px 0 #1d6f8c;padding:3px 12px;font-size:19px;text-shadow:var(--o);line-height:1.15}
+.go small{display:block;font-size:12px}
+.flagb{width:42px;height:42px;border-radius:8px;background:linear-gradient(#ffd36b,#e0951a);border:2px solid #fff3c4;box-shadow:0 2px 0 #9a6410;display:grid;place-items:center}
+.flagb svg{width:24px;height:24px}
+</style>
+<div class="tray" id="tray" hidden></div>
+<div class="spop" id="spop" hidden></div>
+
+<style>
+/* 全面の画面 */
+.screen{position:fixed;inset:0;z-index:7;background:#33405a;color:var(--ink);display:flex;flex-direction:column}
+.screen .tt{background:linear-gradient(#56637f,#3a4660);color:#fff;font-size:20px;padding:calc(env(safe-area-inset-top,0px) + 10px) max(14px,env(safe-area-inset-right,0px)) 10px max(14px,env(safe-area-inset-left,0px));text-shadow:var(--o)}
+.tabs{display:flex;gap:4px;padding:6px max(10px,env(safe-area-inset-left,0px)) 0;background:#3a4660}
+.tabs button{padding:7px 14px;border-radius:8px 8px 0 0;background:#56637f;font-size:14px;min-height:40px}
+.tabs button[aria-selected=true]{background:linear-gradient(#ffd36b,#e0951a);text-shadow:var(--o)}
+.screen .bdy{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px max(10px,env(safe-area-inset-right,0px)) 14px max(10px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:9px;user-select:text;-webkit-user-select:text}
+.screen .ft{padding:8px max(12px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 10px) max(12px,env(safe-area-inset-left,0px));display:flex;gap:10px;align-items:center;background:#2b364d;color:#dfe4ee;font-size:12px}
+.back{width:48px;height:48px;border-radius:9px;background:linear-gradient(#78d6ea,#2f9cc0 60%,#2582a6);border:2px solid #c9f1fb;box-shadow:0 3px 0 #1d6f8c;flex:none;display:grid;place-items:center}
+.back svg{width:24px;height:24px}
+.box{background:#fff;border-radius:9px;padding:9px 10px;box-shadow:0 1px 3px #0002;font-size:13px;line-height:1.6;font-weight:700}
+.box h3{margin:0 0 4px;font-size:15px;font-weight:900}
+.box ul{margin:0;padding-left:1.2em}.box li{margin:3px 0}
+.rk{display:grid;grid-template-columns:28px minmax(0,1fr) 62px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid #e3e6ee}
+.rk .bar{height:12px;border-radius:6px;background:#dfe3ea;overflow:hidden;margin-top:3px}.rk .bar i{display:block;height:100%}
+.rk b.n{text-align:right;font-size:15px}
+.dfb{min-height:46px;border-radius:8px;background:linear-gradient(#8792a8,#5f6a82);border:1px solid #c3cad8;font-size:12px;font-weight:900;color:#fff;text-shadow:var(--o);line-height:1.25}.dfb.on{background:linear-gradient(#5fd07a,#2a9a4a);border-color:#c9f5d4}
+.tag{font-size:10px;border-radius:3px;padding:0 4px;margin-left:4px;border:1px solid var(--muted);color:var(--muted);white-space:nowrap;font-weight:700}.rk .tag{white-space:normal;-webkit-box-decoration-break:clone;box-decoration-break:clone;line-height:1.7}
+.tag.p{border-color:#b08a10;color:#7a5c00;background:#fff3c4}.tag.k{border-color:#2f9d4c;color:#23793c}.tag.s{border-color:#3f6fb5;color:#2c5a9e}
+.cfg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;font-size:13px;align-items:center;font-weight:700}
+.cfg select,.cfg input{border:1px solid #b9c0cf;border-radius:6px;padding:6px;font-family:var(--f);font-size:16px;background:#fff;color:var(--ink);max-width:11em}
+.cfg .src{display:block;font-size:11px;color:var(--muted);line-height:1.4}
+.bigb{border-radius:9px;min-height:46px;padding:8px;font-size:15px;border:2px solid #fff8;width:100%;text-shadow:var(--o)}
+.bigb.b{background:linear-gradient(#78d6ea,#2f9cc0 60%,#2582a6);box-shadow:0 3px 0 #1d6f8c}.bigb.r{background:linear-gradient(#ff9b80,#e04a35 60%,#c23a2a);box-shadow:0 3px 0 #8f2a1f}.bigb.y{background:linear-gradient(#ffe08a,#f0a832);box-shadow:0 3px 0 #a86512}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.sp{display:flex;gap:6px;flex-wrap:wrap}.sp button{flex:1;min-width:60px;min-height:42px;border-radius:8px;background:#56627a;font-size:14px}.sp button[aria-pressed=true]{background:linear-gradient(#ffd36b,#e0951a);text-shadow:var(--o)}
+</style>
+<div class="screen" id="scr" hidden></div>
+
+<script>
+/* 武闘場 上級リーグ（12/6 21:01）の1軍パワー（M）。arena_a133_1206_2101.json から。TBST はタグが GODD に変わった（id は TBST のまま）。
+   HANAKO は上級リーグにいないので推定（領主パワー 67M × 約0.26）。 */
+window.ROSTER={
+lst1:[["パブロン", 15.1],["おにく3", 9.7],["笑楠狩婆", 9.5],["きてぃさん", 9.2],["特殊防衛隊", 8.9],["pppmen", 8.2],["たこねこ", 7.9],["NJKRA", 7.4],["ロイヤル無職", 7.1],["sho000", 7.1],["ステルス２HD", 7.0],["TenA", 6.9],["九頭龍００１", 6.7],["アミノ", 6.6],["シルバー7", 6.1],["pvpv", 5.8],["天馬神美", 5.8],["フレブルもち", 5.5],["麦まる", 5.3],["ハツカ", 5.1],["こぶへい", 5.1],["Kenshiro", 4.8],["xcs1230", 4.6]],
+TBST:[["龍神花", 23.9],["ノートリアス", 9.9],["はび", 9.3],["Bubuu", 9.0],["karinsama", 8.6],["ニーサjr", 8.4],["Alunaa", 7.7],["kaplico", 7.6],["HARu", 7.6],["あられ01", 7.3],["VØLDEMØRT", 7.3],["HanifaH", 7.3],["D Ｈｕｇｏ", 7.2],["ERENYÆGER", 7.2],["FOX34", 7.2],["ルナうさぎ", 7.1],["Rafaeela", 7.1],["Lìloù", 7.0],["MaxValue", 6.9],["BoRds2568", 6.8],["kaizee", 6.7],["ゆっきーJapan", 6.6],["Maxim Dé Cúyper", 6.6],["kopiiko", 6.6],["Qaztime", 6.5],["Shy Shizuka", 6.4],["H R S", 6.4],["GOYA5008", 6.3],["Aleo3M", 6.3],["Wan Abud", 6.2],["オイカツ", 6.2],["SANEXTER", 6.2],["Boun723", 6.1],["KUSHAL", 5.9],["Sheshe22", 5.9],["Frazzle", 5.8],["Pikong", 5.8],["ちゃろまる", 5.8],["Natus kutus", 5.7],["夜勤", 5.7],["JOKOnt0l penjol", 5.7],["Wimm", 5.6],["Babi hutan", 5.6],["oziell", 5.5],["Lord 1bb84133", 5.4],["Fikz", 5.4],["Shiro Oni", 5.4],["Superbaby", 5.3],["bdwolf", 5.2],["Imperial Beasty", 5.1],["ゼフィ", 5.1],["KOGA", 5.1],["SOLO GANK", 5.1],["Suliwa", 5.0],["Izreal", 4.7],["deepLiner", 4.6],["Tejajin", 4.5],["maiko99", 4.4],["HANAKO", 17, 1]],
+Valk:[["ーAー", 24.6],["Korokoro", 23.2],["the LARIAT", 13.0],["竜玉", 11.8],["平日禁酒", 10.7],["dai0011", 10.5],["CROWN ᶜʳᵒʷⁿ", 10.4],["MoN84", 8.6],["こよこよこよ", 8.0],["ɘ nagi ɞ", 8.0],["イロナノ", 7.6],["エテキチ", 7.6],["こりやん", 7.5],["あぼがど", 7.2],["マーサ007", 7.0],["kuinaya", 6.9],["Saha Ieu", 6.8],["ゆぽちゃむ", 6.3],["ひにに", 6.3],["LordSugiono", 6.3],["壁1000", 6.2],["Gen lei", 6.0],["きゃっする", 5.8],["ふらふらん", 5.7],["YahikoTendo", 5.7],["natsuaki", 5.3],["しれん", 5.3],["ＮＯＮＡＭＥ", 5.3],["ユウジ特等", 5.1],["JHOSHUA", 5.0],["ありすす", 4.2],["mayamei", 3.5]],
+WAY7:[["Makotcha", 8.6],["kyö", 8.0],["hamukotaro", 8.0],["BOND7", 7.4],["REN君", 7.0],["ヴぁんぱぃあ", 6.8],["りょっこ", 6.6],["ぶろん", 6.5],["カフェラテ45", 6.2],["Kio0123", 5.9],["ポーセリン", 5.8],["ミスターF", 5.7],["のあ太郎", 5.4],["無名者", 5.4],["ちゅちょ", 5.2],["326s", 5.2],["うわわわ", 5.0],["FuTA", 4.8],["グロちゃん", 4.8],["魂道組長", 4.5],["レオモデム", 3.2]],
+};
+window.ALLY=[{id:"lst1",tag:"lst1"},{id:"TBST",tag:"GODD"},{id:"Valk",tag:"Valk"},{id:"WAY7",tag:"WAY7"}];
+
+</script>
+<script>
+{
+/* ================= 設定 ================= */
+const $=s=>document.querySelector(s);
+const CV=$('#cv'),G=CV.getContext('2d');
+const CAPXY={x:499,y:497};           // 王都の座標【確認：TLI・オシム動画の「出撃 X:499 Y:497」】
+const K=0.72;                        // 斜めに見下ろす縦の縮み（金鉱の練習盤と同じ）
+const TCOL=['87,201,110','154,90,208','79,134,224','230,190,60']; // 勢力地図の色：lst1 緑・TBST 紫・Valk 青・WAY7 黄
+// 王都のまわりの都市。Lv6 の3つは TLI の座標（フロストスター 421,485・ゴールドメイン 559,404・ドーンフレイム 578,570）【確認】。
+// WAY7 のスターウォッチ（12/5 未明に lst1 から取った、フロストスターの隣）とブリークムーンは、勢力地図で王都の南西・北西。座標は【仮】
+const CITY=[{n:'フロストスター',lv:6,x:-78,y:-12,own:0},{n:'ゴールドメイン',lv:6,x:60,y:-93,own:1},{n:'ドーンフレイム',lv:6,x:79,y:73,own:2},{n:'スターウォッチ',lv:5,x:-112,y:-58,own:0},{n:'ブリークムーン',lv:5,x:-112,y:46,own:3}];
+const BALS=[{n:'北西弩砲',x:-10,y:8},{n:'北東弩砲',x:9,y:8},{n:'南西弩砲',x:-10,y:-10},{n:'南東弩砲',x:9,y:-10}]; // TLI の座標表（489,505・508,505・489,487・508,487）。王都は 499,497 // 名前と斜め4隅は【確認】、11マスは【推測：目測】
+const DEF={speed:1,mode:'in',dip:'ffa',role:'me',entry:{lst1:'late',TBST:'late',Valk:'late',WAY7:'out'},plan:{lst1:'cap',TBST:'cap',Valk:'cap',WAY7:'cap'},part:{lst1:75,TBST:65,Valk:70,WAY7:70},
+ aggr:{lst1:false,TBST:false,Valk:true,WAY7:false},two:false,extra:{lst1:20,TBST:15,Valk:8,WAY7:20},extraP:3.0,dz:50,inner:12,capR:7,k:2,tfull:120,gref:210,npcN:30,npcP:3.5,
+ secIn:6.3,secOut:1.9,cardRaw:true,heal:20,rallyWait:300,maxDef:4,lite:true,durMax:10000,ruinS:300,fever:900,burnS:600,shieldS:14400,
+ castleGar:10,autoRush:true,cw:{lst1:'',TBST:'',Valk:'',WAY7:''},cwT:60,adj6:true,loseMode:'evict',wayPact:'castle',cityDef:10,cityGar:10,cityNpc:1.3,cityDur:200000,cityHit:1000,obey:90,frostN:8};
+// 都市（12/5 の運営の回答）：王都を攻撃できるのは、王都の隣の都市（#133 では Lv6 の3つ）を持つ同盟だけ。争奪戦の途中で失うと攻撃できなくなる【確認】
+//   cw＝盟主 AI が宣戦する都市（CITY の番号）、cwT＝開戦から何分後か、loseMode＝隣の都市を失ったときの駐屯と占領率の扱い（不明なので選ぶ）
+// 行軍：出撃カードは 27秒と出たのに、王都に着くまで 1分28秒かかった（オシム NwshCeq978A 1:15〜2:44。城から王都まで約14マス＝家のボタン「13〜15 km」）。
+//   カードの時間＝1マス約1.9秒（禁域の外の速さと見る）、禁域の中の実際＝1マス約6.3秒（約3.3倍遅い）【単一】
+let S;try{S=Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem('capgame5')||'{}'))}catch(e){S=structuredClone(DEF)}
+const saveS=()=>{try{localStorage.setItem('capgame5',JSON.stringify(S))}catch(e){}};
+const AL=ALLY.map((a,i)=>({...a,i}));
+const ME=0; // lst1
+const PRE=600, DUR=8*3600;           // 開始前10分、最大8時間【確認】
+const HOURF={23:1,0:.95,1:.82,2:.62,3:.48,4:.42,5:.45,6:.55,7:.7};
+let rnd=Math.random;
+
+/* ================= 状態 ================= */
+let W=0,H=0,DPR=1,cam={x:-20,y:0,T:12},t=0,acc=0,paused=false,over=false;
+let rp=null,rq=[]; // 同盟の集結地点（lst1）・チャットの返事の待ち
+let castles=[],squads=[],cap,bals,cities=[],ord={id:0,main:'free',frost:false,wallOff:true,rush:true},pend=[],aiq=[],rallies=[],fx=[],chatL=[],occ=new Map(),scoutUntil=0,ap=100,items={up:5,sp:6,sp2:3,sh:3},deco=[],stats,ruins=[];
+const me=()=>castles.find(c=>c.me);
+// 集結地点のまわりの空き：近い順。AI の城は4マスおき、たこねこは1マスずつ探す（空いている所に入る＝ユーザー 12/7 23:23）
+function spotsNear(px,py,step){const L=[];const R=step>1?28:14;for(let dx=-R;dx<=R;dx+=step)for(let dy=-R;dy<=R;dy+=step){const x=px+dx,y=py+dy;if(inInner(x,y)||Math.hypot(dx,dy)<3)continue;L.push([x,y])}return L.sort((a,b)=>Math.hypot(a[0]-px,a[1]-py)-Math.hypot(b[0]-px,b[1]-py))}
+function tpTo(c,x,y){bounceGar(c);occupy(c,false);c.x=x;c.y=y;occupy(c,true);c.reenterAt=0;if(inZone(x,y))c.shieldUntil=0;fx.push({x,y,t0:performance.now(),k:'tp'});
+ squads.forEach(q=>{if(q.st==='march'&&q.tg?.k==='castle'&&q.tg.id===c.id&&!q.grp&&castles[q.c].on&&rnd()<.6)q.recallAt=t+3+Math.floor(rnd()*12)})}
+function rpMove(c,step){if(!rp)return false;if(Math.hypot(c.x-rp.x,c.y-rp.y)<=(rp.k==='cap'?S.inner*1.42:rp.k==='city'?4:0)+(step>1?10:5))return true;for(const p of spotsNear(rp.x,rp.y,step)){if(canPlace(p[0],p[1],c)){tpTo(c,p[0],p[1]);return true}}return false}
+function setRP(x,y,k,i){rp={x,y,k:k||'tile',i};const at=k==='cap'?'王都':k==='city'?cities[i].n:`X:${CAPXY.x+x} Y:${CAPXY.y+y}`;cmdSay(`【集結地点】集結地点を${at}にしました📍 部隊を全部城に戻してから、同盟移転で近くの空いてる所に集まってください🙏`,'mov');strip('集結地点を設定しました');pushOne('rp');render();ui()}
+
+
+function hostile(a,b){if(a===b||a<0||b<0)return false;const d=S.dip;
+ if((d==='nap'||d==='pactL')&&((a===0&&b===1)||(a===1&&b===0)))return false;
+ if(d==='tv'&&((a===1&&b===2)||(a===2&&b===1)))return false;return true}
+const isWay=(a,b)=>(a===0&&b===3)||(a===3&&b===0);
+// 城どうし：WAY7 とは「城を攻めない」条約がまだ有効（12/5 2時、盟主「燃やした人に謝っといて」）【確認】
+function hostileK(a,b){return hostile(a,b)&&!(S.wayPact!=='none'&&isWay(a,b))}
+// 都市どうし：WAY7 は 12/5 未明にスターウォッチを攻めたので、都市は条約の外かもしれない【未確認】
+function hostileC(a,b){return hostile(a,b)&&!(S.wayPact==='all'&&isWay(a,b))}
+// 王都禁域：X 448〜551・Y 446〜549（ユーザー 12/5「551,549〜448,446が王都のエリアっぽい」）。王都 499,497 からの差で持つ
+const Z={x0:448-CAPXY.x,x1:551-CAPXY.x,y0:446-CAPXY.y,y1:549-CAPXY.y};
+const inZone=(x,y)=>x>=Z.x0&&x<=Z.x1&&y>=Z.y0&&y<=Z.y1;
+const edgeDist=(x,y)=>Math.max(Z.x0-x,x-Z.x1,Z.y0-y,y-Z.y1);
+const inInner=(x,y)=>Math.abs(x)<=S.inner&&Math.abs(y)<=S.inner;
+const key=(x,y)=>x+','+y;
+function canPlace(x,y,skip){if(inInner(x,y)||x<-122||x>80||Math.abs(y)>80)return false;if(BALS.some(b=>Math.abs(b.x-x)<3&&Math.abs(b.y-y)<3))return false;if(CITY.some(b=>Math.abs(b.x-x)<4&&Math.abs(b.y-y)<4))return false;
+ for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const o=occ.get(key(x+i,y+j));if(o&&o!==skip)return false}return true}
+function occupy(c,on){for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const k=key(c.x+i,c.y+j);if(on)occ.set(k,c);else if(occ.get(k)===c)occ.delete(k)}}
+/* 領地（勢力地図 11/26 の区画の形。フロストスター郡＝lst1・ドーンフレイム郡＝Valk・ゴールドメイン郡＝TBST） */
+// 区画の境目（勢力地図の割合：上の辺は左から25%、下の辺は左から67%、右の辺は下から63%）
+const SPL=()=>({top:Z.x0+.25*(Z.x1-Z.x0),bot:Z.x0+.67*(Z.x1-Z.x0),right:Z.y0+.63*(Z.y1-Z.y0)});
+function terrOf(x,y){const q=SPL();if(inZone(x,y))return -1;if(x<-104)return 3;if(x<Z.x0)return 0;if(y>Z.y1)return x<q.top?0:2;if(x>Z.x1)return y>q.right?2:1;if(y<Z.y0)return x<q.bot?0:1;return -1}
+// 外の端（L・R・B・T）は練習盤の広さ。WAY7 の帯（スターウォッチ郡・ブリークムーン郡）は形も場所も【仮】
+function terrPoly(i){const q=SPL(),L=-104,R=92,B=-100,T=90,a=Z.x0-.5,b=Z.x1+.5,c=Z.y0-.5,d=Z.y1+.5;
+ if(i===3)return [[-126,T],[L,T],[L,B],[-126,B]];
+ if(i===0)return [[L,T],[q.top,T],[q.top,d],[a,d],[a,c],[q.bot,c],[q.bot,B],[L,B]];
+ if(i===2)return [[q.top,T],[R,T],[R,q.right],[b,q.right],[b,d],[q.top,d]];
+ return [[R,q.right],[R,B],[q.bot,B],[q.bot,c],[b,c],[b,q.right]]}
+function sectorOf(x,y){const q=SPL();let a=Math.atan2(y,x)*180/Math.PI;if(a<0)a+=360;
+ const aV=Math.atan2(q.right,Z.x1)*180/Math.PI,aT=Math.atan2(Z.y1,q.top)*180/Math.PI,aB=360+Math.atan2(Z.y0,q.bot)*180/Math.PI;
+ if(a>=aV&&a<aT)return 2;if(a>=aT&&a<aB)return 0;return 1}
+// 城の並び：4マスおき（3×3マスの城の間に1マスのすき間。録画で城どうしの間にすき間がある）
+// 外で待つときも、禁域に入ってからも、王都にできるだけ近い所から埋める（ユーザー 12/7 22:32「valkは王都禁域の真上に陣取ってる、みんなできるだけ近くがいいみたい」）
+function spots(ai,inside){const L=[];
+ // WAY7：フロストスター都のまわりでは北側に多い（12/2 の地図：80城のうち57が北）。王都戦には出ないので禁域の外だけ【仮：並べる区画】
+ if(ai===3){for(let x=-120;x<=-56;x+=4)for(let y=-6;y<=54;y+=4)L.push([x,y]);return L.sort((a,b)=>Math.hypot(a[0]+80,a[1]-22)-Math.hypot(b[0]+80,b[1]-22))}
+ if(inside){for(let x=Z.x0+2;x<=Z.x1-2;x+=4)for(let y=Z.y0+2;y<=Z.y1-2;y+=4){if(inInner(x,y)||sectorOf(x,y)!==ai)continue;L.push([x,y])}}
+ else{const add=(x,y)=>{if(terrOf(x,y)===ai&&edgeDist(x,y)>=2&&edgeDist(x,y)<=32)L.push([x,y])};
+  for(let r=0;r<8;r++)for(let k=-20;k<=20;k++){
+   add(Z.x0-2-4*r,4*k);add(Z.x1+2+4*r,4*k);           // 西・東の縁から外へ
+   const x=4*k;if(x>Z.x0-2&&x<Z.x1+2){add(x,Z.y1+2+4*r);add(x,Z.y0-2-4*r)}}} // 北・南の縁から外へ
+ // 外で待つ側：lst1 は左（西）、Valk は真上（北）、GODD は右下（ユーザー 12/4 21:33「Valk 上、lst1 左、TBST 下」、12/7 22:32）。ほかの辺はあふれたときだけ
+ const side=(x,y)=>inside?true:ai===0?x<Z.x0:ai===2?y>Z.y1:true;
+ const sc=p=>Math.hypot(p[0],p[1])+(side(p[0],p[1])?0:40);
+ return L.sort((a,b)=>sc(a)-sc(b))}
+function hourAt(tt){return (23+Math.floor((tt-PRE)/3600)+24)%24}
+function clockStr(tt){const m=Math.floor((23*60-10)+tt/60);const h=Math.floor(m/60)%24,mm=m%60;return `${h}:${String(mm).padStart(2,'0')}`}
+const hms=s=>{s=Math.max(0,Math.round(s));return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(v=>String(v).padStart(2,'0')).join(':')};
+const fmtM=p=>p.toFixed(2)+'M';
+const sol=p=>Math.round(p*165);
+
+/* ================= 盤を作る ================= */
+function build(){
+ t=0;acc=0;over=false;castles=[];squads=[];rallies=[];fx=[];chatL=[];occ=new Map();scoutUntil=0;ap=100;items={up:5,sp:6,sp2:3,sh:3,al:10};rp=null;ruins=[];
+ stats={kill:0,lost:0,garS:0,caps:0};
+ AL.forEach(a=>{a.pct=0;a.holdS=0});
+ cap={own:-1,gar:[],npc:Array.from({length:S.npcN},()=>({p:S.npcP*(.85+.3*rnd()),h:1})),con:AL.map(()=>0),fightT:-99};
+ bals=BALS.map(b=>({...b,own:-1,gar:[],npc:Array.from({length:5},()=>({p:2.5,h:1})),con:AL.map(()=>0)}));
+ cities=CITY.map(c=>({...c,dur:S.cityDur,gar:[],war:null,prot:0,fightT:-99})); // 保護：フロストスターは 12/3 23時に取ったので 12/4 23時に切れている【推測】
+ ord={id:0,main:'free',frost:false,wallOff:true,rush:true};pend=[];aiq=[];rq=[];AL.forEach(a=>{a.decl=0;a.cwJ=Math.floor(rnd()*600);a.mode='none';a.opNext=0;a.insK=0});
+ let id=0;
+ AL.forEach((a,ai)=>{
+  let L=ROSTER[a.id].map(([nm,p,est])=>({nm,p,est:!!est}));
+  for(let i=0;i<(S.extra[a.id]||0);i++)L.push({nm:'同盟員',p:S.extraP*(.7+.6*rnd()),ext:true});
+  L.sort((x,y)=>y.p-x.p);
+  const ins=S.entry[a.id]==='early'&&ai<3;
+  const sp=spots(ai,ins),spOut=spots(ai,false);
+  L.forEach((m,ri)=>{
+   const isMe=a.id==='lst1'&&m.nm==='たこねこ';
+   let pos=null;const pool=(isMe?spOut:sp);
+   for(const s of pool){if(canPlace(s[0],s[1])){pos=s;break}}
+   if(!pos)for(const s of spOut){if(canPlace(s[0],s[1])){pos=s;break}}
+   if(!pos)return;
+   const c={id:id++,a:ai,nm:m.nm,p:m.p,est:m.est,ext:m.ext,me:isMe,lv:isMe?20:m.nm==='HANAKO'?28:Math.max(15,Math.min(27,Math.round(14+m.p*.72))),x:pos[0],y:pos[1],dur:S.durMax,burnT:-99,on:true,rank:0,shieldUntil:0,feverUntil:-1e9,gar:[]};
+   // 禁域の外の城：たこねこはバリアを張ったところから始める。ほかの人は8割がバリア中【仮】
+   if(!inZone(c.x,c.y)&&(isMe||rnd()<.8))c.shieldUntil=S.shieldS;
+   castles.push(c);occupy(c,true);
+   const mk=(pp,no)=>squads.push({id:squads.length,c:c.id,a:ai,p:pp,h:1,st:'home',no,max:sol(pp)});
+   if(isMe){mk(7.9,1);mk(2.5,2);mk(3.1,3)}else{mk(m.p,1);if(S.two)mk(m.p*.6,2)}
+  })});
+ castles.slice().sort((x,y)=>y.p-x.p).forEach((c,i)=>c.rank=i+1);
+ // 集結の主：同盟ごとに1軍が強い上位3人（動画：主は最強の人を2〜3人、先に決めておく）
+ AL.forEach((a,ai)=>castles.filter(c=>c.a===ai&&!c.me&&!c.ext).sort((x,y)=>y.p-x.p).slice(0,3).forEach(c=>c.capt=true));
+ // 飾り（木・岩）
+ deco=[];const r2=(()=>{let s=7;return()=>{s=(s*16807)%2147483647;return s/2147483647}})();
+ for(let i=0;i<3400;i++){const x=Math.round(r2()*220-128),y=Math.round(r2()*190-100);if(Math.hypot(x,y)<S.capR+2)continue;if(CITY.some(b=>Math.hypot(b.x-x,b.y-y)<4.5))continue;if(BALS.some(b=>Math.hypot(b.x-x,b.y-y)<3))continue;deco.push({x,y,k:r2()<.55?'t':r2()<.6?'r':'s',s:.6+r2()*.6})}
+ const m=me();cam={x:m?m.x+4:-40,y:m?m.y:0,T:Math.min(30,Math.max(20,W/15))};
+ rollOnline();
+ say('y','速報：王都争奪戦がまもなく始まります');drawChat();
+ render();ui();
+}
+function rollOnline(hh){const hf=HOURF[hh??hourAt(t)]??.5;castles.forEach(c=>{if(c.me){c.on=true;return}const q=Math.min(1,S.part[AL[c.a].id]/100*hf);c.on=rnd()<q})}
+
+/* ================= 行軍 ================= */
+function route(x0,y0,x1,y1){const N=24;let cum=[0],tot=0;for(let i=0;i<N;i++){const ax=x0+(x1-x0)*i/N,ay=y0+(y1-y0)*i/N,bx=x0+(x1-x0)*(i+1)/N,by=y0+(y1-y0)*(i+1)/N;
+ const L=Math.hypot(bx-ax,by-ay),mx=(ax+bx)/2,my=(ay+by)/2;tot+=L*(inZone(mx,my)?S.secIn:S.secOut);cum.push(tot)}return {x0,y0,x1,y1,cum,T:Math.max(3,tot)}}
+function cardT(x0,y0,x1,y1){return S.cardRaw?Math.max(3,Math.hypot(x1-x0,y1-y0)*S.secOut):route(x0,y0,x1,y1).T}
+const shielded=c=>c.shieldUntil>t&&!inZone(c.x,c.y);
+const fever=c=>c.feverUntil>t;
+function posOf(q){if(q.st==='march'||q.st==='ret'||q.st==='join'){const r=q.rt;let f=(t+acc-q.t0)/(q.t1-q.t0);f=Math.max(0,Math.min(1,f));const tt=f*r.T;
+  let i=0;while(i<24&&r.cum[i+1]<tt)i++;const seg=(tt-r.cum[i])/((r.cum[i+1]-r.cum[i])||1);const g=(i+Math.max(0,Math.min(1,seg)))/24;return [r.x0+(r.x1-r.x0)*g,r.y0+(r.y1-r.y0)*g]}
+ const c=castles[q.c];return [c.x,c.y]}
+function tgtXY(tg){if(tg.k==='cap')return [0,0];if(tg.k==='city')return [cities[tg.i].x,cities[tg.i].y];if(tg.k==='bal')return [bals[tg.i].x,bals[tg.i].y];const c=castles[tg.id];return [c.x,c.y]}
+function send(q,tg,from){const [fx0,fy0]=from||[castles[q.c].x,castles[q.c].y];const [x1,y1]=tg.k==='castle'?tgtXY(tg):tgtXY(tg);
+ const r=route(fx0,fy0,x1,y1);q.st='march';q.tg=tg;q.rt=r;q.t0=t;q.t1=t+r.T;q.from=[fx0,fy0];q.recallAt=0;
+ // 他人の城を攻撃すると「戦意高揚」：しばらくバリアを張れない【確認：画面「効果期間中、バリアを展開できないが、与ダメージが1%アップする」】。バリア中に攻撃すればバリアは外れる【推測】
+ if(tg.k==='castle'&&castles[tg.id].a!==q.a)feverOn(castles[q.c])}
+function feverOn(hc){hc.feverUntil=t+S.fever;if(hc.shieldUntil>t){hc.shieldUntil=0;if(hc.me)strip('攻撃・偵察をしたのでバリアが外れました')}}
+function goHome(q,from){const c=castles[q.c];const p=from||posOf(q);const r=route(p[0],p[1],c.x,c.y);q.st='ret';q.tg=null;q.rt=r;q.t0=t;q.t1=t+r.T;q.rally=null}
+function removeGar(q){[cap,...bals,...cities,...castles].forEach(o=>{const i=o.gar.indexOf(q);if(i>=0)o.gar.splice(i,1)})}
+
+/* ================= 戦い ================= */
+function fight(G,D,ownerIsNpc){
+ const k=S.k;let pa0=G.reduce((s,q)=>s+q.p*q.h,0),pa=pa0,fought=0,dmg=0;
+ const order=D.filter(d=>d.h>0.02).sort((x,y)=>y.p*y.h-x.p*x.h);
+ for(const d of order){if(fought>=S.maxDef||pa<=0.001)break;fought++;const pd=d.p*d.h;
+  if(Math.pow(pa,k)>Math.pow(pd,k)){pa=Math.pow(Math.pow(pa,k)-Math.pow(pd,k),1/k);dmg+=pd;d.h=0}
+  else{const rem=Math.pow(Math.pow(pd,k)-Math.pow(pa,k),1/k);dmg+=pd-rem;d.h=rem/d.p;pa=0}}
+ const f=pa0>0?pa/pa0:0;G.forEach(q=>q.h*=f);
+ if(G[0].a===ME&&G.some(q=>castles[q.c].me)){stats.kill+=dmg;stats.lost+=pa0-pa}
+ if(!ownerIsNpc)D.forEach(d=>{if(d.c!==undefined&&castles[d.c]?.me&&d.h<1){}});
+ return {dmg,lost:pa0-pa,fought}}
+function arriveCap(Gr){
+ const a=Gr[0].a;Gr.filter(q=>q.h<=0.01).forEach(q=>goHome(q,[0,0]));Gr=Gr.filter(q=>q.h>0.01);if(!Gr.length)return;
+ // 王都の隣の都市がない同盟は攻撃できない（増援も同じ扱い【仮】）【確認：運営の回答 12/5】
+ if(!eligible(a)){Gr.forEach(q=>goHome(q,[0,0]));if(Gr.some(q=>castles[q.c].me))strip('王都に隣接する都市がないため、王都を攻撃できません');return}
+ if(cap.own===a){Gr.forEach(q=>{if(cap.gar.length<30){q.st='gar';q.tg={k:'cap'};cap.gar.push(q);return}
+   const w=cap.gar.filter(g=>g.a===a).sort((x,y)=>x.p*x.h-y.p*y.h)[0];
+   if(w&&w.p*w.h*1.15<q.p*q.h){DBG.swap++;removeGar(w);goHome(w,[0,0]);q.st='gar';q.tg={k:'cap'};cap.gar.push(q);if(castles[w.c].me)strip('駐屯部隊が入れ替わりました')}
+   else{goHome(q,[0,0]);if(castles[q.c].me)strip('駐屯部隊が上限に達しています')}});return}
+ if(cap.own>=0&&!hostile(a,cap.own)){
+  if(S.dip==='pactL'&&a===0&&cap.own===1&&!cap.gar.length){takeCap(a,Gr);return}
+  Gr.forEach(q=>goHome(q,[0,0]));return}
+ const D=cap.own<0?cap.npc:cap.gar;const r=fight(Gr,D,cap.own<0);cap.con[a]+=r.dmg;cap.fightT=t;
+ fx.push({x:0,y:0,t0:performance.now(),k:'hit'});
+ if(cap.own>=0){cap.gar.filter(d=>d.h<=0.02).forEach(d=>{removeGar(d);goHome(d,[0,0]);if(castles[d.c].me)strip('王都の駐屯部隊が撃破されました')})}
+ const broken=cap.own<0?cap.npc.every(d=>d.h<=0.02):cap.gar.length===0;
+ if(broken){let w=-1,b=0;cap.con.forEach((v,i)=>{if(v>b&&eligible(i)){b=v;w=i}});if(w<0)w=a;takeCap(w,w===a?Gr:[],Gr[0]);if(w!==a)Gr.forEach(q=>goHome(q,[0,0]))}
+ else Gr.forEach(q=>goHome(q,[0,0]))}
+function takeCap(w,Gr,by){const prev=cap.own;cap.own=w;cap.con=AL.map(()=>0);cap.npc=[];
+ cap.gar.slice().forEach(d=>{removeGar(d);goHome(d,[0,0])});
+ Gr.filter(q=>q.h>0.05).forEach(q=>{if(cap.gar.length<30){q.st='gar';q.tg={k:'cap'};cap.gar.push(q)}else goHome(q,[0,0])});
+ Gr.filter(q=>q.h<=0.05).forEach(q=>goHome(q,[0,0]));
+ const who=by?castles[by.c]:null;say('y',`速報：[${AL[w].tag}]${who&&who.a===w?who.nm:''}が王都を占領`);
+ if(w===ME||prev===ME)strip(w===ME?'lst1 が王都を占領しました':`王都を [${AL[w].tag}] に取られました`);if(w===ME)stats.caps++;
+ if(prev>=0)AL[prev].opNext=t+20+Math.floor(rnd()*40);
+ if(S.dip==='pactL'&&w===1){cap.handT=t+30}}
+function arriveBal(Gr,i){const b=bals[i];const a=Gr[0].a;
+ if(S.mode!=='duel'||t<PRE||!eligible(a)){Gr.forEach(q=>goHome(q,[b.x,b.y]));return}
+ if(b.own===a){Gr.forEach(q=>{if(b.gar.length<20){q.st='gar';q.tg={k:'bal',i};b.gar.push(q)}else goHome(q,[b.x,b.y])});return}
+ if(b.own>=0&&!hostile(a,b.own)){Gr.forEach(q=>goHome(q,[b.x,b.y]));return}
+ const D=b.own<0?b.npc:b.gar;const r=fight(Gr,D,b.own<0);b.con[a]+=r.dmg;
+ if(b.own>=0)b.gar.filter(d=>d.h<=0.02).forEach(d=>{removeGar(d);goHome(d,[b.x,b.y])});
+ const broken=b.own<0?b.npc.every(d=>d.h<=0.02):b.gar.length===0;
+ if(broken){let w=-1,bb=0;b.con.forEach((v,j)=>{if(v>bb&&eligible(j)){bb=v;w=j}});if(w<0)w=a;b.own=w;b.con=AL.map(()=>0);b.npc=[];b.gar.slice().forEach(d=>{removeGar(d);goHome(d,[b.x,b.y])});
+  say('y',`速報：[${AL[w].tag}]が${b.n}を占領`);
+  Gr.forEach(q=>{if(w===a&&q.h>0.05&&b.gar.length<20){q.st='gar';q.tg={k:'bal',i};b.gar.push(q)}else goHome(q,[b.x,b.y])})}
+ else Gr.forEach(q=>goHome(q,[b.x,b.y]))}
+// 城の守り：禁域の中では守りを外す（強い相手に部隊を倒させない）。たこねこは城塞の画面で部隊ごとに決める
+function wallOn(c,q){if(c.me)return q?q.def!==false:true;if(c.a===ME&&S.role==='cmd'&&!ord.wallOff)return true;return !inZone(c.x,c.y)}
+function arriveCastle(Gr,cid){const c=castles[cid];const a=Gr[0].a;const tx=Gr[0].rt.x1,ty=Gr[0].rt.y1;
+ // 着いたときに城がいなければ空振りして、その場所から帰る【ユーザー】
+ if(Math.abs(c.x-tx)>1||Math.abs(c.y-ty)>1){Gr.forEach(q=>goHome(q,[tx,ty]));if(Gr.some(q=>castles[q.c].me))strip('目標の城は移転していました（空振り）');return}
+ if(c.a===a){const my=Gr.some(q=>castles[q.c].me);Gr.forEach(q=>{if(c.gar.length<S.castleGar){q.st='gar';q.tg={k:'castle',id:cid};c.gar.push(q)}else{goHome(q,[tx,ty]);if(castles[q.c].me)strip('援軍の上限に達しています')}});if(my&&c.gar.some(q=>castles[q.c].me))strip(`${c.nm}の城に援軍が着きました`);return}
+ if(shielded(c)){Gr.forEach(q=>goHome(q,[tx,ty]));if(Gr.some(q=>castles[q.c].me))strip('目標の城はバリアで守られていました');return}
+ const D=[...squads.filter(q=>q.c===cid&&q.st==='home'&&wallOn(c,q)),...c.gar];const r=fight(Gr,D,false);
+ c.gar.filter(d=>d.h<=0.02).forEach(d=>{removeGar(d);goHome(d,[c.x,c.y]);if(castles[d.c].me)strip(`${c.nm}の城の援軍が撃破されました`)});
+ if(c.me&&D.length)strip(D.every(d=>d.h<=0.02)?'城の守りが破られました':'城の守りが攻撃を防ぎました');
+ if(D.every(d=>d.h<=0.02)){const pa=Gr.reduce((s,q)=>s+q.p*q.h,0);
+  if(pa>0.01){const dmg=1000+300*Math.sqrt(pa);c.dur-=dmg;c.burnT=t+S.burnS;fx.push({x:c.x,y:c.y,t0:performance.now(),k:'hit'});
+   if(c.me)strip(`城が攻撃されて炎上しています（耐久 ${Math.max(0,Math.round(c.dur)).toLocaleString()}/${S.durMax.toLocaleString()}）`);
+   if(c.dur<=0)knockOut(c,a)}}
+ Gr.forEach(q=>goHome(q,[tx,ty]))}
+/* ================= 都市（宣戦・耐久・駐屯） ================= */
+// 王都の攻撃資格＝王都の隣の都市を持っていること（#133 では Lv6 の3都市）【確認：運営の回答 12/5】
+const eligible=a=>a>=0&&cities.some(c=>c.lv===6&&c.own===a);
+// 隣接：スターウォッチ↔フロストスターは確認（facts-confirmed「フロストスターの隣」）。ブリークムーン↔フロストスターと Lv6 どうしは【仮】
+function adjC(i,j){if(i===j)return false;const a=CITY[i],b=CITY[j];if(a.lv===6&&b.lv===6)return !!S.adj6;const k=[i,j].sort().join();return k==='0,3'||k==='0,4'}
+// 宣戦の条件（TLI）：自分の都市に隣接、同時に1都市、1日3回。保護中は宣戦しても攻撃できない（予約宣戦）
+function canDeclare(a,i){const c=cities[i];if(!c)return 'その都市はありません';if(c.own===a)return '自分の都市です';
+ if(c.own>=0&&!hostileC(a,c.own))return '条約で攻めない相手です';
+ if(!cities.some((d,j)=>d.own===a&&adjC(i,j)))return '隣接する自分の都市がありません';
+ if(cities.some(d=>d.war&&d.war.a===a))return '宣戦中の都市があります（同時に1都市）';
+ if(c.war)return 'ほかの同盟が宣戦中です';
+ if((AL[a].decl||0)>=3)return '今日の宣戦（3回）を使い切りました';return ''}
+// 宣戦の長さは TLI に書かれていない。同じ作りのラストウォーは12時間【仮】
+function declare(a,i){const c=cities[i];c.war={a,t0:t,until:t+12*3600};AL[a].decl=(AL[a].decl||0)+1;
+ say('y',`速報：[${AL[a].tag}]が${c.n}に宣戦布告`);
+ if(c.own===ME){strip(`[${AL[a].tag}] が${c.n}に宣戦しました`)}
+ if(a===ME)strip(`${c.n}に宣戦しました`)}
+function arriveCity(Gr,i){const c=cities[i];const a=Gr[0].a;Gr.filter(q=>q.h<=0.01).forEach(q=>goHome(q,[c.x,c.y]));Gr=Gr.filter(q=>q.h>0.01);if(!Gr.length)return;
+ const my=Gr.some(q=>castles[q.c].me);
+ if(c.own===a){Gr.forEach(q=>{if(c.gar.length<S.cityGar){q.st='gar';q.tg={k:'city',i};c.gar.push(q)}else{goHome(q,[c.x,c.y]);if(castles[q.c].me)strip('駐屯部隊が上限に達しています')}});return}
+ if(!c.war||c.war.a!==a||t<c.prot){Gr.forEach(q=>goHome(q,[c.x,c.y]));if(my)strip(c.prot>t?'保護中の都市は攻撃できません':'宣戦していない都市は攻撃できません');return}
+ // 都市の守備兵は攻撃のたびに出てくる【確認：12/5 のバトルレポート、Lv4 は 511.7K】。Lv6 の強さは【仮】
+ const npc={p:S.cityNpc*(.9+.2*rnd()),h:1};const r=fight(Gr,[...c.gar,npc],false);c.fightT=t;
+ fx.push({x:c.x,y:c.y,t0:performance.now(),k:'hit'});
+ c.gar.filter(d=>d.h<=0.02).forEach(d=>{removeGar(d);goHome(d,[c.x,c.y]);if(castles[d.c].me)strip(`${c.n}の駐屯部隊が撃破されました`)});
+ // 守り（駐屯と守備兵）に全部勝つと耐久 −1,000【確認：12/5 の Lv4 の実測】
+ if(!c.gar.length&&npc.h<=0.02){c.dur-=S.cityHit;if(my)strip(`${c.n}の守りに勝ちました（耐久 −${S.cityHit.toLocaleString()}）`);
+  if(c.own===ME&&c.dur<S.cityDur*.5&&Math.round(c.dur/1000)%20===0)strip(`${c.n}の耐久が ${Math.round(c.dur/S.cityDur*100)}% まで減っています`);
+  if(c.dur<=0){Gr.forEach(q=>goHome(q,[c.x,c.y]));takeCity(i,a);return}}
+ else if(my)strip(r.lost>0&&Gr.every(q=>q.h<=0.02)?`${c.n}の守りに負けました`:`${c.n}の守りを削りました`);
+ Gr.forEach(q=>goHome(q,[c.x,c.y]))}
+// 耐久0：点がいちばん多い同盟のもの（TLI）。練習盤では宣戦した同盟だけが攻めるので、その同盟のもの。24時間の保護がつく
+function takeCity(i,a){const c=cities[i];const prev=c.own;const was=AL.map((_,k)=>eligible(k));
+ c.own=a;c.dur=S.cityDur;c.war=null;c.prot=t+86400;c.gar.slice().forEach(d=>{removeGar(d);goHome(d,[c.x,c.y])});
+ say('y',`速報：[${AL[a].tag}]が${c.n}を占領`);
+ if(prev===ME)strip(`${c.n}を [${AL[a].tag}] に取られました`);if(a===ME)strip(`${c.n}を占領しました`);
+ AL.forEach((_,k)=>{const now=eligible(k);if(was[k]&&!now)loseElig(k);else if(!was[k]&&now)gainElig(k)})}
+// 隣の都市を失った同盟：王都へ出撃できない【確認】。駐屯と占領率がどうなるかは不明なので設定で選ぶ【仮】
+function loseElig(p){say('y',`速報：[${AL[p].tag}]が王都への攻撃資格を失った`);
+ if(p===ME)strip('王都への攻撃資格を失いました');
+ if(S.loseMode!=='evict')return;
+ bals.forEach(b=>{if(b.own===p){b.gar.slice().forEach(q=>{removeGar(q);goHome(q,[b.x,b.y])});b.own=-1;b.npc=[]}});
+ if(cap.own===p){cap.gar.slice().forEach(q=>{removeGar(q);goHome(q,[0,0])});cap.own=-1;cap.npc=[];cap.con=AL.map(()=>0);
+  say('y','速報：王都の占領同盟がいなくなった');if(p===ME)strip('王都の駐屯部隊が城へ戻されました')}}
+function gainElig(a){say('y',`速報：[${AL[a].tag}]が王都を攻撃できるようになった`);if(a===ME)strip('王都への攻撃資格を得ました')}
+
+// 味方の城に送った援軍は、その城が移設すると、持ち主の城へ瞬時に送り返される【確認：ユーザー 12/5 19:22】。焼かれて飛ばされたときも同じと見る【推測】
+function bounceGar(c){if(!c.gar||!c.gar.length)return;c.gar.slice().forEach(q=>{removeGar(q);q.st='home';q.tg=null;q.grp=null;if(castles[q.c].me)strip(`援軍が城へ戻されました（${c.nm}が城を移設した）`)})}
+// 耐久0：その場所に廃墟が約5分残り【確認：オシムさんの画面に廃墟の絵（木の土台と折れた杭）。5分はユーザー】、城はランダムな場所へ飛ばされる
+function knockOut(c,by){bounceGar(c);occupy(c,false);const ox=c.x,oy=c.y;const rn={ruin:true,x:ox,y:oy,until:t+S.ruinS,nm:c.nm,a:c.a};ruins.push(rn);occupy(rn,true);
+ const sp=spots(c.a,false).filter(s=>canPlace(s[0],s[1]));const s=sp[Math.floor(rnd()*Math.min(sp.length,40))]||[c.x,c.y];
+ c.x=s[0];c.y=s[1];c.dur=S.durMax;c.burnT=-99;occupy(c,true);fx.push({x:c.x,y:c.y,t0:performance.now(),k:'tp'});
+ // 外に出ている部隊は動きを続け、帰るときは新しい城へ向かう【仮】
+ squads.filter(q=>q.c===c.id&&q.st==='ret').forEach(q=>goHome(q));
+ if(!c.me&&c.on)c.shieldAt=t+20+Math.floor(rnd()*60);
+ if(!c.me&&inZone(ox,oy)&&S.entry[AL[c.a].id]!=='out')c.reenterAt=t+600+Math.floor(rnd()*900);
+ say('y',`速報：[${AL[c.a].tag}]${c.nm}の城が焼かれて飛ばされた`);
+ if(c.me){strip('城が焼かれて、禁域の外へ飛ばされました')}}
+
+/* ================= 集結 ================= */
+function startRally(q,tg,wait){const r={id:'r'+Math.random().toString(36).slice(2,7),lead:q,a:q.a,tg,launch:t+wait,wait,mem:[q],max:5};q.st='wait';q.rally=r;q.tg=tg;rallies.push(r);
+ const c=castles[q.c];if(q.a===ME)say('b',`[${AL[q.a].tag}]${c.nm}が集結を始めました`);return r}
+function joinRally(q,r){if(r.mem.length>=r.max)return false;const lc=castles[r.lead.c];const rt=route(castles[q.c].x,castles[q.c].y,lc.x,lc.y);
+ if(t+rt.T>r.launch)return false;q.st='join';q.rally=r;q.rt=rt;q.t0=t;q.t1=t+rt.T;r.mem.push(q);return true}
+function leaveRally(q){if(!q.rally)return;const r=q.rally;r.mem=r.mem.filter(x=>x!==q);q.rally=null;if(r.lead===q){r.mem.forEach(m=>{m.rally=null;goHome(m)});rallies=rallies.filter(x=>x!==r)}}
+function launchRally(r){rallies=rallies.filter(x=>x!==r);const ok=r.mem.filter(q=>q.st==='wait');r.mem.filter(q=>q.st==='join').forEach(q=>{q.rally=null;goHome(q)});
+ if(!ok.length)return;const lc=castles[r.lead.c];const rt=route(lc.x,lc.y,...tgtXY(r.tg));
+ const grp={id:r.id,mem:ok,lead:r.lead};ok.forEach(q=>{q.st='march';q.tg=r.tg;q.rt=rt;q.t0=t;q.t1=t+rt.T;q.grp=grp;q.rally=null});
+ if(ok.some(q=>castles[q.c].me))strip(`集結部隊が出撃しました（${ok.length}部隊）`)}
+
+/* ================= 1秒ごとの進行 ================= */
+function tick(){
+ t++;
+ if(t===PRE-180)rollOnline(23); // 開戦の少し前に、出る人がログインする【仮】
+ if(t===PRE-120)aiEnter();
+ if(t===PRE){say('y','速報：激戦勃発！王都争奪戦が始まりました');strip('王都争奪戦が始まりました')}
+ if(t>PRE&&(t-PRE)%1800===0)rollOnline();
+ if(t%300===0)ap=Math.min(100,ap+1);
+ // 到着
+ const arrivals=new Map();
+ for(const q of squads){if((q.st==='march'||q.st==='ret'||q.st==='join')&&t>=q.t1){
+   if(q.st==='ret'){q.st='home';q.tg=null;q.grp=null}
+   else if(q.st==='join'){q.st='wait'}
+   else{const gk=q.grp?q.grp.id:'s'+q.id;if(!arrivals.has(gk))arrivals.set(gk,[]);arrivals.get(gk).push(q)}}}
+ for(const Gr of arrivals.values()){Gr.forEach(q=>q.grp=null);const tg=Gr[0].tg;
+  if(t<PRE&&tg.k!=='castle'&&tg.k!=='city'){Gr.forEach(q=>goHome(q,tgtXY(tg)));continue}
+  if(tg.k==='cap')arriveCap(Gr);else if(tg.k==='bal')arriveBal(Gr,tg.i);else if(tg.k==='city')arriveCity(Gr,tg.i);else arriveCastle(Gr,tg.id)}
+ // 集結：5分待つ。満員（5部隊がそろった）ならすぐ出る【単一 HQ】
+ rallies.slice().forEach(r=>{if(t>=r.launch||(!r.hold&&r.mem.length>=r.max&&r.mem.every(q=>q.st==='wait')))launchRally(r)});
+ // 時刻を決めた出撃（着弾合わせ・集結の後に入る守り・一斉着弾）
+ aiq=aiq.filter(e=>{if(t<e.at)return true;const q=e.q;q.res=false;if(q.st==='home'&&q.h>=.5&&(castles[q.c].on||castles[q.c].me))send(q,e.tg);return false});
+ // 一斉突撃：宣戦した同盟のオフラインの人から1部隊ずつ、5分ごと【確認：HQ・TLI 都市】
+ if(t%300===0)cities.forEach((c,i)=>{if(!c.war||t<c.prot)return;const a=c.war.a;if(!(a===ME&&S.role==='cmd'?ord.rush:S.autoRush))return;
+  castles.filter(x=>x.a===a&&!x.on&&!x.me).forEach(x=>{const q=squads.find(s=>s.c===x.id&&s.st==='home'&&s.h>=.6);if(q){DBG.rush++;send(q,{k:'city',i})}})});
+ // 焼かれて飛ばされた城は、しばらくして禁域へ戻る（上位移転）
+ if(t%30===0&&t>=PRE-120)castles.forEach(c=>{if(!c.reenterAt||t<c.reenterAt||c.me)return;if(squads.some(q=>q.c===c.id&&q.st!=='home'))return;c.reenterAt=0;DBG.re++;
+  for(const s of spots(c.a,true)){if(canPlace(s[0],s[1],c)){bounceGar(c);occupy(c,false);c.x=s[0];c.y=s[1];c.shieldUntil=0;occupy(c,true);fx.push({x:c.x,y:c.y,t0:performance.now(),k:'tp'});break}}});
+ // 都市：宣戦の期限、盟主 AI の宣戦（設定の cw・cwT）。指揮官モードの lst1 は指揮官が宣戦する
+ cities.forEach(c=>{if(c.war&&t>=c.war.until){say('b',`${c.n}への宣戦が終わりました`);c.war=null}});
+ if(t%30===0)AL.forEach((A,ai)=>{if(ai===ME&&S.role==='cmd')return;const v=S.cw[A.id];if(v===''||v==null)return;const i=+v;if(t<PRE+S.cwT*60+A.cwJ)return;
+  const c=cities[i];if(!c||c.own===ai||(c.war&&c.war.a===ai))return;if(!canDeclare(ai,i))declare(ai,i)});
+ if(S.role==='cmd')cmdTick();else if(pend.length)pendTick();
+ if(rq.length)rqTick();
+ // 撤収（転移された相手が気づいて部隊を戻す）
+ for(const q of squads)if(q.recallAt&&t>=q.recallAt){q.recallAt=0;if(q.st==='march'&&!q.grp)goHome(q)}
+ // 廃墟が消える
+ ruins=ruins.filter(r=>{if(t>=r.until){occupy(r,false);return false}return true});
+ // AI の城：狙われて逃げる転移・飛ばされた後のバリア
+ castles.forEach(c=>{if(c.evadeAt&&t>=c.evadeAt){c.evadeAt=0;aiRelocate(c)}if(c.shieldAt&&t>=c.shieldAt){c.shieldAt=0;if(!inZone(c.x,c.y)&&!fever(c))c.shieldUntil=t+S.shieldS}});
+ // 治療
+ for(const q of squads)if(q.st==='home'&&q.h<1)q.h=Math.min(1,q.h+1/(S.heal*60));
+ // 城の耐久
+ // 燃えている間は少しずつ減るが1で止まる、火が消えると数時間かけて戻る（野良城の仕組み【ユーザー】。減る・戻る速さは仮）
+ if(t%10===0)castles.forEach(c=>{if(c.burnT>t)c.dur=Math.max(Math.min(c.dur,1),c.dur-S.durMax*0.0005);else if(c.dur<S.durMax)c.dur=Math.min(S.durMax,c.dur+S.durMax/(3*360))});
+ // 弩砲（王国対決ルールのときだけ）
+ if(S.mode==='duel'&&t>=PRE&&t%10===0&&cap.own>=0)bals.forEach(b=>{if(b.own>=0&&b.own!==cap.own&&b.gar.length)cap.gar.forEach(q=>{q.h=Math.max(0,q.h-0.01)})});
+ if(cap.own>=0)cap.gar.filter(q=>q.h<=0.02).forEach(q=>{removeGar(q);goHome(q,[0,0])});
+ // 占領率
+ if(t>=PRE&&cap.own>=0&&cap.gar.length&&(S.loseMode!=='stop'||eligible(cap.own))){const Gp=cap.gar.reduce((s,q)=>s+q.p*q.h,0);const nb=S.mode==='duel'?bals.filter(b=>b.own===cap.own).length:0;
+  AL[cap.own].pct+=100/(S.tfull*60)*Math.sqrt(Math.min(1,Gp/S.gref))*(1+0.25*nb);AL[cap.own].holdS++;
+  if(cap.gar.some(q=>castles[q.c].me))stats.garS++;
+  if(AL[cap.own].pct>=100){AL[cap.own].pct=100;finish(cap.own);return}}
+ if(cap.handT&&t>=cap.handT){cap.handT=0;if(cap.own===1)cap.gar.slice().forEach(q=>{removeGar(q);goHome(q,[0,0])})}
+ if(t%5===0)ai();
+ if(t>=PRE+DUR){let w=-1,m=-1;AL.forEach((a,i)=>{if(a.pct>m){m=a.pct;w=i}});finish(m>0?w:-1)}
+}
+function aiRelocate(c){if(squads.some(q=>q.c===c.id&&q.st!=='home'))return;const ins=inZone(c.x,c.y);
+ if(c.a===ME&&rp){const L=spotsNear(rp.x,rp.y,4).filter(s=>canPlace(s[0],s[1],c)&&Math.hypot(s[0]-c.x,s[1]-c.y)>3);if(L.length){const s=L[Math.floor(rnd()*Math.min(L.length,6))];tpTo(c,s[0],s[1]);return}}
+const sp=spots(c.a,ins).filter(s=>canPlace(s[0],s[1],c)&&Math.hypot(s[0]-c.x,s[1]-c.y)>6);if(!sp.length)return;
+ const s=sp[Math.floor(rnd()*Math.min(sp.length,50))];bounceGar(c);occupy(c,false);c.x=s[0];c.y=s[1];occupy(c,true);fx.push({x:c.x,y:c.y,t0:performance.now(),k:'tp'})}
+// 狙われた AI：部隊が全部城にいて、来る部隊がずっと強ければ、転移で逃げることがある【ユーザー：攻撃が向かってきているときは移設で逃げられる】
+function aiEvade(c,att){if(c.me||!c.on||c.evadeAt||inZone(c.x,c.y))return;if(squads.some(q=>q.c===c.id&&q.st!=='home'))return;const best=Math.max(0,...squads.filter(q=>q.c===c.id).map(q=>q.p*q.h));if(att.p*att.h<best*1.2)return;if(rnd()<.5)c.evadeAt=t+5+Math.floor(rnd()*20)}
+function aiEnter(){AL.forEach((a,ai)=>{if(S.entry[a.id]!=='late'||ai>2||(ai===ME&&S.role==='cmd'))return;const sp=ai===ME&&rp&&inZone(rp.x,rp.y)?spotsNear(rp.x,rp.y,4):spots(ai,true);
+ castles.filter(c=>c.a===ai&&!c.me&&!inZone(c.x,c.y)).sort((x,y)=>y.p-x.p).forEach(c=>{if(!c.on&&rnd()<.5)return;
+  for(const s of sp){if(canPlace(s[0],s[1],c)){bounceGar(c);occupy(c,false);c.x=s[0];c.y=s[1];c.shieldUntil=0;occupy(c,true);fx.push({x:c.x,y:c.y,t0:performance.now(),k:'tp'});break}}})});
+ if(S.role!=='cmd')say('b','[lst1]盟主：王都禁域に入ってください')}
+
+/* ================= 相手の同盟（AI） ================= */
+/* ---- 同盟の指揮（YouTube 29本のセオリー：context/capital-siege-video-theory.md） ---- */
+const OPS=['cap','turtle','free'];
+function follows(c){return !(c.a===ME&&S.role==='cmd')||c.me||OPS.includes(c.mo||'free')}
+// 集結の主：オンラインの中で1軍が強い順（決めておいた主がいなければ、次に強い人が立てる）
+const DBG={swap:0,ins:0,op:0,cnt:0,re:0,rush:0,solo:0};
+function captainsOn(ai,force){return castles.filter(c=>c.a===ai&&c.on&&!c.me&&!c.ext&&(force||follows(c))).sort((x,y)=>(y.capt?1:0)-(x.capt?1:0)||y.p-x.p).slice(0,force?99:4)}
+function homeBest(c){return squads.filter(q=>q.c===c.id&&q.st==='home'&&q.h>=.85&&!q.rally&&!q.res).sort((a,b)=>b.p-a.p)[0]}
+function marchGroups(k){const m=new Map();for(const q of squads){if(q.st==='march'&&q.tg?.k===k){const g0=q.grp?q.grp.id:'s'+q.id;let g=m.get(g0);if(!g){g={a:q.a,t1:q.t1,n:0,p:0};m.set(g0,g)}g.n++;g.p+=q.p*q.h}}return [...m.values()].sort((x,y)=>x.t1-y.t1)}
+function freeSquads(ai,cmd,force){return squads.filter(q=>q.a===ai&&q.st==='home'&&q.h>=.8&&!q.rally&&!q.res&&castles[q.c].on&&(!castles[q.c].me||cmd)&&(force||follows(castles[q.c])))}
+function modeOf(ai){const A=AL[ai];const plan=S.plan[A.id];
+ if(!eligible(ai)||plan==='out'||t<PRE-90)return 'none';
+ const lead=AL.reduce((b,x,i)=>x.pct>AL[b].pct?i:b,0);
+ if(cap.own===ai)return (A.pct>=85||(t>PRE+DUR-5400&&lead===ai))?'turtle':'hold';
+ if(cap.own>=0&&!hostile(ai,cap.own))return 'none';
+ if(plan==='wait'&&cap.own>=0&&AL[cap.own].pct<40&&t-PRE<7200)return 'wait';
+ if(cap.own<0)return 'rush';
+ return AL[cap.own].pct>=80?'stop':'siege'}
+// 主を k 人選び、集結を1〜2秒差で着くようにそろえる。最後の集結の3秒後に、取った後の守りの部隊が着くように出す
+function planOp(ai,k,land,minWait,cmd,force){
+ const C=captainsOn(ai,force).map(c=>({c,q:homeBest(c)})).filter(x=>x.q).sort((a,b)=>b.q.p-a.q.p).slice(0,k);if(!C.length)return null;
+ C.forEach(x=>x.T=route(x.c.x,x.c.y,0,0).T);
+ const L0=land||Math.max(...C.map(x=>t+minWait+x.T));const rs=[];
+ C.forEach((x,i)=>{const w=Math.floor(L0+i*1.5-x.T-t);if(w<30)return;const r=startRally(x.q,{k:'cap'},w);r.hold=true;r.op=true;rs.push({r,L:t+w+x.T})});
+ if(!rs.length)return null;
+ const Ll=Math.max(...rs.map(x=>x.L));
+ freeSquads(ai,cmd,force).filter(q=>!castles[q.c].capt&&!castles[q.c].me).map(q=>({q,T:route(castles[q.c].x,castles[q.c].y,0,0).T})).filter(x=>Ll+3-x.T>t+20).sort((a,b)=>b.q.p-a.q.p).slice(0,4)
+  .forEach(x=>{x.q.res=true;aiq.push({q:x.q,tg:{k:'cap'},at:Math.floor(Ll+3-x.T)})});
+ return {rs,L0:Math.min(...rs.map(x=>x.L)),Ll}}
+function brain(ai,cmd){const A=AL[ai];
+ A.mode=!cmd?modeOf(ai):ord.main==='turtle'?(cap.own===ME?'turtle':'none'):(ord.main==='cap'||ord.main==='free')?modeOf(ai):cap.own===ME?'hold':'none';
+ const m=A.mode;
+ if(m==='hold'||m==='turtle'){
+  // 守る側：相手の集結が2本続けて来るなら、1本目と2本目の間に援軍を差し込む（1秒の隙間でも2本目を止められる）
+  const G=marchGroups('cap').filter(g=>g.a!==ai&&g.n>=2&&hostile(g.a,ai));
+  for(let i=0;i+1<G.length;i++){const a1=G[i].t1,a2=G[i+1].t1;if(a2-a1<2||a1-t>150||A.insK===Math.round(a1))continue;A.insK=Math.round(a1);DBG.ins++;const tg=a1+Math.max(1,Math.floor((a2-a1)/2));
+   freeSquads(ai,cmd).map(q=>({q,T:route(castles[q.c].x,castles[q.c].y,0,0).T})).filter(x=>tg-x.T>=t+1).sort((a,b)=>b.q.p-a.q.p).slice(0,2).forEach(x=>{x.q.res=true;aiq.push({q:x.q,tg:{k:'cap'},at:Math.floor(tg-x.T)})});break}
+  return}
+ if(t<A.opNext)return;
+ if(m==='rush'){ // NPC の王都：開始の1分半前から、主がそれぞれ集結を立てる
+  captainsOn(ai).forEach(c=>{const q=homeBest(c);if(q)startRally(q,{k:'cap'},Math.max(60,PRE-t+5))});A.opNext=t+240+Math.floor(rnd()*120);return}
+ if(m==='siege'||m==='stop'){
+  const n=cap.gar.length;const k=m==='stop'?3:n>=12?3:n>=4?2:1;
+  // ほかの同盟の集結が向かっていれば、その5〜10秒後に着くように合わせる（取った直後の薄いところを突く）
+  let land=0;const hg=marchGroups('cap').filter(g=>g.a!==ai&&g.n>=2&&g.t1-t>=90&&g.t1-t<=420);
+  if(hg.length&&rnd()<.6){land=hg[0].t1+5+Math.floor(rnd()*6);DBG.cnt++}
+  const ok=planOp(ai,k,land,m==='stop'?60:120,cmd);if(ok)DBG.op++;
+  A.opNext=t+(ok?(m==='stop'?60:150)+Math.floor(rnd()*120):30)}}
+function bestRally(ai,q){return rallies.find(r=>r.a===ai&&r.mem.length<r.max&&castles[r.lead.c].me)||rallies.find(r=>r.a===ai&&r.op&&r.mem.length<r.max)||rallies.find(r=>r.a===ai&&r.mem.length<r.max)}
+// 1部隊の動き（相手の同盟と、たこねこ操作のときの lst1 の仲間、指揮官モードで「王都を取る・守る」「守りを固める」を読んだ人）
+function aiSquad(ai,q,c,A,o){
+ if(o.defI>=0&&q.h>=.6){const dc=cities[o.defI];const enr=squads.filter(x=>x.a===ai&&x.st==='march'&&x.tg?.k==='city'&&x.tg.i===o.defI).length;const want=dc.dur<S.cityDur*.7?S.cityGar:Math.min(S.cityDef,S.cityGar);if(dc.gar.length+enr<want&&rnd()<.7){dispatch(q,{k:'city',i:o.defI});return true}}
+ if(t<PRE){if(S.aggr[A.id]&&A.mode!=='turtle'&&rnd()<0.004){const tg=pickCastle(ai,c);if(tg)dispatch(q,{k:'castle',id:tg.id})}return true}
+ const m=A.mode;
+ if(m==='hold'||m==='turtle'){
+  if(cap.gar.length+o.enroute<30&&q.h>=.6){dispatch(q,{k:'cap'});o.enroute++;return true}
+  const weak=cap.gar.filter(g=>g.a===ai&&g.h<.5).length;
+  if(weak>0&&q.h>=.85&&o.enroute<Math.min(3,weak)){dispatch(q,{k:'cap'});o.enroute++;return true}
+  if(m==='turtle')return true}
+ const R=bestRally(ai,q);
+ if(q.st==='home'&&R&&rnd()<(castles[R.lead.c].me?0.8:0.7)&&joinRally(q,R))return true;
+ if(o.myWar>=0&&rnd()<(o.el?0.35:0.85)){if(q.st==='home'&&c.capt&&!R&&rnd()<0.3){startRally(q,{k:'city',i:o.myWar},S.rallyWait);return true}dispatch(q,{k:'city',i:o.myWar});return true}
+ if(m==='siege'||m==='stop'){
+  if(S.dip==='pactL'&&ai===1&&cap.own!==2)return true;
+  // 相手の駐屯がいる王都にソロでは行かない（集結を待つ）。駐屯が薄く、相手の守りよりずっと強い部隊だけ単独で
+  const top=cap.gar.reduce((s2,g)=>Math.max(s2,g.p*g.h),0);
+  if(cap.gar.length<12&&q.p*q.h>=top*1.4&&rnd()<.3){DBG.solo++;dispatch(q,{k:'cap'});return true}
+  if(m==='siege'&&rnd()<(S.aggr[A.id]?0.12:0.05)){const tg=pickCastle(ai,c);if(tg){dispatch(q,{k:'castle',id:tg.id});return true}}
+  return true}
+ if(m==='rush'){dispatch(q,{k:'cap'});return true}
+ if(m==='wait')return true;
+ if(rnd()<(S.aggr[A.id]?0.12:o.el?0.02:0)){const tg=pickCastle(ai,c);if(tg){dispatch(q,{k:'castle',id:tg.id});return true}}
+ if(o.el&&S.mode==='duel'&&rnd()<0.3){const bi=bals.findIndex(b=>b.own!==ai&&(b.own<0||hostile(ai,b.own)));if(bi>=0){dispatch(q,{k:'bal',i:bi});return true}}
+ return false}
+let CTX=null;
+function ai(){
+ // 弱った駐屯：都市・弩砲は戻す。王都は入れ替えで替えるので、20部隊以上いるときのごく弱いものだけ戻す
+ [...bals,...cities].forEach(o=>o.gar.slice().forEach(q=>{const c=castles[q.c];if((!c.me||S.role==='cmd')&&c.on&&q.h<0.35){removeGar(q);goHome(q,[o.x,o.y])}}));
+ if(cap.gar.length>=20)cap.gar.slice().forEach(q=>{const c=castles[q.c];if((!c.me||S.role==='cmd')&&c.on&&q.h<0.2){removeGar(q);goHome(q,[0,0])}});
+ // 自分の同盟の仲間：たこねこの集結に先に入る
+ rallies.filter(r=>r.a===ME&&castles[r.lead.c].me).forEach(r=>{const lc=castles[r.lead.c];squads.filter(q=>q.a===ME&&q.st==='home'&&q.h>=.6&&!castles[q.c].me&&castles[q.c].on&&!q.res).sort((x,y)=>Math.hypot(castles[x.c].x-lc.x,castles[x.c].y-lc.y)-Math.hypot(castles[y.c].x-lc.x,castles[y.c].y-lc.y)).slice(0,8).forEach(q=>{if(r.mem.length<r.max&&rnd()<.45)joinRally(q,r)})});
+ for(let ai=0;ai<AL.length;ai++){const A=AL[ai];const el=eligible(ai),cmd=ai===ME&&S.role==='cmd';
+  brain(ai,cmd);
+  const myWar=cities.findIndex(c=>c.war&&c.war.a===ai&&t>=c.prot),defI=cities.findIndex(c=>c.own===ai&&c.war&&t>=c.prot);
+  const idle=squads.filter(q=>q.a===ai&&(!castles[q.c].me||cmd)&&castles[q.c].on&&!q.res&&((q.st==='home'&&q.h>=0.6)||(q.st==='ret'&&q.h>=0.5&&(defI>=0||rnd()<0.3))));
+  // Lv6 を宣戦されたら、王都の駐屯から強い部隊を戻して守りに回す
+  if(defI>=0&&!cmd&&cities[defI].lv===6&&cities[defI].dur<S.cityDur*.95){const dc=cities[defI];const enr=squads.filter(x=>x.a===ai&&x.st==='march'&&x.tg?.k==='city'&&x.tg.i===defI).length;
+   if(dc.gar.length+enr<S.cityDef&&rnd()<.5){const g=cap.gar.filter(q=>q.a===ai&&q.h>=.6&&!castles[q.c].me).sort((x,y)=>y.p*y.h-x.p*x.h)[0];if(g){removeGar(g);goHome(g,[0,0])}}}
+  if(!idle.length)continue;
+  const hold=A.mode==='hold'||A.mode==='turtle';
+  if(defI>=0||hold||(cmd&&ord.frost))idle.sort((x,y)=>y.p*y.h-x.p*x.h);
+  const inc=hold&&marchGroups('cap').some(g=>g.a!==ai&&hostile(g.a,ai));
+  const o={el,myWar,defI,enroute:squads.filter(q=>q.a===ai&&q.st==='march'&&q.tg?.k==='cap').length};CTX=o;
+  const gate=hold&&(inc||cap.gar.length+o.enroute<20)?0.9:0.35;
+  for(const q of idle){if(rnd()>gate)continue;const c=castles[q.c];
+   if(cmd){if(cmdAct(q,c))continue;if((c.mo||'free')!=='free')continue}
+   aiSquad(ai,q,c,A,o)}}
+}
+function dispatch(q,tg){send(q,tg,q.st==='ret'?posOf(q):null)}
+function pickCastle(ai,from){const L=castles.filter(c=>hostileK(ai,c.a)&&(inZone(c.x,c.y)||!shielded(c)));if(!L.length)return null;L.sort((x,y)=>Math.hypot(x.x-from.x,x.y-from.y)-Math.hypot(y.x-from.x,y.y-from.y));const N=L.slice(0,8);
+ // 燃えている城（耐久が減っている城）を続けて狙うことが多い【仮】
+ if(rnd()<.6){N.sort((x,y)=>x.dur-y.dur);if(N[0].dur<S.durMax)return N[0]}return N[Math.floor(rnd()*Math.min(4,N.length))]}
+
+/* ================= 指揮官モード（lst1 のメンバーに作戦を出す） ================= */
+// 作戦はチャットで出す。オンラインの人が読んでから動く（10〜60秒）。従う割合は設定（90%）。読まない人・従わない人は盟主 AI の作戦どおり【仮】
+const ORD={cap:'王都を攻める・守る',turtle:'守りを固める',raid:'禁域の敵の城を焼く',city:'都市を攻める',hold:'待機',free:'各自の判断'};
+// 指揮の文言（同盟チャットにそのまま流れる）。メンバーの返事は 4〜40秒後に1〜3人
+const RPL={g:['了解です！','了解👍','OK！','わかりました！','👍','りょ！'],atk:['集結入ります🙋','向かいます！','参加しました！','入ります⚔'],mov:['移転しました！','部隊戻してから飛びます','了解、移ります'],ret:['戻します！','了解、撤収します'],hold:['了解、待機します'],def:['フロスト入ります🛡','駐屯しました！'],bar:['バリア張りました🛡','了解、外に出ます'],city:['都市向かいます⚔','突撃します！']};
+function cmdSay(s,kind){say('c',`[lst1]たこねこ：${s}`);if(!kind)return;
+ const on0=castles.filter(c=>c.a===ME&&!c.me&&c.on);if(!on0.length)return;const nmd=on0.filter(c=>c.nm!=='同盟員');const n=1+Math.floor(rnd()*3),used=new Set();
+ for(let i=0;i<n;i++){const on=nmd.length&&rnd()<.8?nmd:on0;const c=on[Math.floor(rnd()*on.length)];if(used.has(c.id))continue;used.add(c.id);const L=rnd()<.35?RPL.g:(RPL[kind]||RPL.g);rq.push({at:t+4+Math.floor(rnd()*36),nm:c.nm,s:L[Math.floor(rnd()*L.length)]})}}
+function rqTick(){rq=rq.filter(r=>{if(t<r.at)return true;say('b',`[lst1]${r.nm}：${r.s}`);return false})}
+const clk=tt=>{const x=Math.round(22*3600+50*60+tt),p=v=>String(v).padStart(2,'0');return `${Math.floor(x/3600)%24}:${p(Math.floor(x/60)%60)}:${p(x%60)}`};
+const atn=rs=>rs.map(x=>`@${castles[x.r.lead.c].nm}`).join(' ');
+function setMain(k){ord.main=k;ord.id++;drawChat(true);castles.forEach(c=>{if(c.a!==ME)return;if(c.me){c.mo=k;c.moNext=undefined;return}
+  if(rnd()*100<S.obey){c.moNext=k;c.moT=t+10+Math.floor(rnd()*50)}else{c.moNext='free';c.moT=t+10}})}
+function setFrost(on){ord.frost=on;drawChat(true);castles.forEach(c=>{if(c.a!==ME)return;if(c.me){c.fr=on;return}if(!on){c.fr=false;c.frNext=undefined;return}
+  if(rnd()*100<S.obey){c.frNext=true;c.frT=t+10+Math.floor(rnd()*50)}});
+ if(!on)cities[0].gar.filter(q=>q.a===ME).slice().forEach(q=>{removeGar(q);goHome(q,[cities[0].x,cities[0].y])})}
+function pushOne(k){castles.forEach(c=>{if(c.a!==ME)return;if(c.me&&S.role!=='cmd')return;if(!c.me&&rnd()*100>=S.obey)return;pend.push({cid:c.id,k,at:c.me?t:t+10+Math.floor(rnd()*50),until:t+3600})})}
+function pendTick(){pend=pend.filter(p=>{if(t>=p.until)return false;const c=castles[p.cid];if(t<p.at||!c.on)return true;return !doOne(p,c)})}
+function cmdTick(){let ack=0;castles.forEach(c=>{if(c.a!==ME||!c.on)return;
+  if(c.moNext!==undefined&&t>=c.moT){c.mo=c.moNext;c.moNext=undefined;}
+  if(c.frNext!==undefined&&t>=c.frT){c.fr=c.frNext;c.frNext=undefined}});
+ pend=pend.filter(p=>{if(t>=p.until)return false;const c=castles[p.cid];if(t<p.at||!c.on)return true;return !doOne(p,c)})}
+// 1回だけの作戦。転移は部隊が全部城にいるときだけ（ふだんのマップの決まり）。できなければ1時間まで待ってやり直す（オフラインの人はログインしてから）
+function doOne(p,c){const mine=squads.filter(q=>q.c===c.id);
+ if(p.k==='recall'){aiq=aiq.filter(e=>{if(e.q.c===c.id){e.q.res=false;return false}return true});
+   mine.forEach(q=>{if(q.st==='gar'){const o=q.tg;removeGar(q);goHome(q,tgtXY(o))}
+   else if(q.st==='wait'||q.st==='join'){const lead=q.rally&&q.rally.lead===q;leaveRally(q);if(lead)q.st='home';else goHome(q)}
+   else if(q.st==='march'&&!q.grp)goHome(q)});if(c.me)strip('部隊を城へ戻しました');return true}
+ if(mine.some(q=>q.st!=='home'))return false;
+ if(p.k==='rp'){if(!rp)return true;if(c.me){if(items.al>0&&rpMove(c,1))items.al--;return true}return rpMove(c,4)}
+ const tp=(x,y)=>{bounceGar(c);occupy(c,false);c.x=x;c.y=y;occupy(c,true);fx.push({x,y,t0:performance.now(),k:'tp'})};
+ if(p.k==='enter'){if(inZone(c.x,c.y))return true;for(const s of (rp&&inZone(rp.x,rp.y)?spotsNear(rp.x,rp.y,c.me?1:4):spots(ME,true))){if(canPlace(s[0],s[1],c)){tp(s[0],s[1]);c.shieldUntil=0;c.reenterAt=0;if(c.me)strip('王都禁域に転移しました');return true}}return true}
+ if(p.k==='exit'){c.reenterAt=0;if(inZone(c.x,c.y)){for(const s of (rp&&!inZone(rp.x,rp.y)?spotsNear(rp.x,rp.y,c.me?1:4):spots(ME,false))){if(canPlace(s[0],s[1],c)){tp(s[0],s[1]);break}}}
+  if(!inZone(c.x,c.y)&&!fever(c)&&!shielded(c)){if(!c.me)c.shieldUntil=t+S.shieldS;else if(items.sh>0){items.sh--;c.shieldUntil=t+S.shieldS;strip('バリアを張りました')}}
+  return true}
+ return true}
+// ふだんの作戦で、城にいる部隊（と帰り道の部隊）をどこへ出すか
+function cmdAct(q,c){
+ if(c.fr&&q.h>=.6){const fc=cities[0];if(fc.own===ME){const enr=squads.filter(x=>x.a===ME&&x.st==='march'&&x.tg?.k==='city'&&x.tg.i===0).length;
+   if(fc.gar.length+enr<S.frostN){dispatch(q,{k:'city',i:0});return true}}}
+ const mo=c.mo||'free';
+ if(mo==='free')return false;
+ if(mo==='hold')return true;
+ if(mo==='cap'||mo==='turtle'){if(!eligible(ME)||t<PRE-90)return true;aiSquad(ME,q,c,AL[ME],CTX);return true}
+ if(mo==='raid'){const L=castles.filter(x=>hostileK(ME,x.a)&&inZone(x.x,x.y)).sort((x,y)=>Math.hypot(x.x-c.x,x.y-c.y)-Math.hypot(y.x-c.x,y.y-c.y)).slice(0,6);
+  if(!L.length)return true;const tg=rnd()<.6?L.slice().sort((x,y)=>x.dur-y.dur)[0]:L[Math.floor(rnd()*L.length)];dispatch(q,{k:'castle',id:tg.id});return true}
+ if(mo==='city'){const i=cities.findIndex(x=>x.war&&x.war.a===ME&&t>=x.prot);if(i<0)return true;
+  const R=rallies.find(r=>r.a===ME&&r.tg.k==='city'&&r.tg.i===i&&r.mem.length<r.max);
+  if(q.st==='home'&&R&&rnd()<.6&&joinRally(q,R))return true;
+  if(q.st==='home'&&!R&&c.capt&&rnd()<.3){startRally(q,{k:'city',i},S.rallyWait);return true}
+  dispatch(q,{k:'city',i});return true}
+ return false}
+function capCheck(){if(!eligible(ME)){strip('王都への攻撃資格がありません');return false}if(cap.own===ME){strip('王都は lst1 が持っています');return false}if(t<PRE-300){strip('開戦5分前から');return false}return true}
+const inT=L=>hms(Math.max(0,L-t));
+// 同時集結：主（1軍が強い上位3人）が集結を立て、1.5秒差で着くように合わせる。本数は相手の駐屯の数で決める（4未満1本・12未満2本・それ以上3本）
+function cmdOp(){if(!capCheck())return;const n=cap.gar.length,k=n>=12?3:n>=4?2:1;
+ const p=planOp(ME,k,0,Math.max(120,PRE-t+5),true,true);if(!p){strip(rallies.some(r=>r.a===ME&&r.op)?'主の集結が進行中です':'集結を立てられる人がいません');return}
+ if(ord.main!=='cap')setMain('cap');
+ const nm=p.rs.map(x=>castles[x.r.lead.c].nm).join('・');cmdSay(`【同時集結】${atn(p.rs)} 王都に集結お願いします！${p.rs.length>1?`${p.rs.length}本を1.5秒差で着弾させます`:'集結1本で取りに行きます'}（${clk(p.L0)}着）。ほかの人は近い集結にどんどん入ってください⚔`,'atk');strip(`同時集結 ${p.rs.length}本：${inT(p.L0)}後に着弾`)}
+// 一斉着弾：城にいる部隊が、同じ秒に王都へ着くように出る（カウントダウンで単独の攻撃をそろえる）
+function cmdTimed(){if(!capCheck())return;
+ const L=squads.filter(q=>q.a===ME&&q.st==='home'&&q.h>=.6&&!q.rally&&!q.res&&(castles[q.c].on||castles[q.c].me)).map(q=>({q,T:route(castles[q.c].x,castles[q.c].y,0,0).T,me:castles[q.c].me}));
+ const use=L.filter(x=>x.me||rnd()*100<S.obey);if(!use.length){strip('出せる部隊がありません');return}
+ const Land=Math.max(PRE+2,t+Math.max(...use.map(x=>x.T))+40);
+ use.forEach(x=>{x.q.res=true;aiq.push({q:x.q,tg:{k:'cap'},at:Math.floor(Land-x.T)})});
+ cmdSay(`【一斉着弾】王都に ${clk(Land)} ちょうどに着くように単騎で出撃してください⏱ 禁域の中は出撃カードの時間の3倍くらいかかるので、早めに出して！`,'atk');strip(`一斉着弾：${use.length}部隊・${inT(Land)}後`)}
+// 反撃の集結：相手の集結が王都に着いた5〜10秒後に着くように集結を立てる（取った直後の、駐屯が入りきる前を突く）
+function cmdCounter(){if(!eligible(ME)){strip('王都への攻撃資格がありません');return}
+ const n=cap.gar.length,k=n>=12?3:n>=4?2:1;
+ const g=marchGroups('cap').find(g=>g.a!==ME&&g.n>=2&&g.t1-t>=40);
+ const p=g?planOp(ME,k,g.t1+7,30,true,true):(cap.own>=0&&cap.own!==ME)?planOp(ME,k,0,30,true,true):null;
+ if(!p){strip(g?'間に合う主がいません':'向かっている集結がありません');return}
+ if(ord.main!=='cap')setMain('cap');
+ cmdSay(g?`【反撃】[${AL[g.a].tag}]の集結が ${clk(g.t1)} に王都に着きます。その直後（${clk(p.L0)}）に取り返すので ${atn(p.rs)} 集結お願いします！入れる人は全員参加で⚔`:`【反撃】王都を取られました！すぐ取り返します。${atn(p.rs)} 集結お願いします⚔`,'atk');strip(`反撃の集結 ${p.rs.length}本：${inT(p.L0)}後に着弾`)}
+function cmdDeclare(i){const why=canDeclare(ME,i);if(why){strip(why);return}declare(ME,i);cmdSay(`【宣戦】${cities[i].n}に宣戦しました！守備兵は毎回出るので、1軍から順番にどんどん当ててください⚔`,'city')}
+// 作戦の画面（チャット欄を押すと出る）
+let ordOpen=false,ordView='main';
+function openOrd(){ordOpen=true;ordView='main';closeCard();drawOrd()}
+function closeOrd(){ordOpen=false;$('#ord').hidden=true}
+function ordStat(){const L=castles.filter(c=>c.a===ME);const on=L.filter(c=>c.on);const fol=on.filter(c=>(c.mo||'free')===ord.main).length;const fc=cities[0];
+ const inc=marchGroups('cap').filter(g=>g.a!==ME&&g.n>=2&&hostile(g.a,ME));
+ return `オンライン ${on.length}/${L.length}・作戦どおり ${fol}<br>王都 ${cap.own>=0?'['+esc(AL[cap.own].tag)+'] '+cap.gar.length+'/30':'持ち主なし'}${inc.length?`・向かう集結 ${inc.length}（最初 ${hms(inc[0].t1-t)}）`:''}<br>${esc(fc.n)} ${fc.own===ME?`${fc.gar.length}/${S.cityGar}・耐久 ${Math.max(0,Math.round(fc.dur/S.cityDur*100))}%${fc.war?'・宣戦された':''}`:'なし'}・攻撃資格 ${eligible(ME)?'あり':'なし'}`}
+let ordTab='pol';
+function chatLine([c,x]){const k=x.indexOf('：');const nm=k>0&&k<30?x.slice(0,k+1):'';return `<div class="cl ${c}">${nm?`<span class="nm">${esc(nm)}</span>`:''}<span class="tx">${esc(nm?x.slice(k+1):x)}</span></div>`}
+function updOlog(){const L=$('#olog');if(!L)return;const atB=L.scrollTop+L.clientHeight>=L.scrollHeight-24;L.innerHTML=chatL.slice(-40).map(chatLine).join('');if(atB)L.scrollTop=L.scrollHeight}
+function drawOrd(){const el=$('#ord');el.hidden=false;const cmd=S.role==='cmd';el.classList.toggle('me',!cmd);let h=`<div class="oh"><b>${cmd?'作戦':'チャット'}</b><button class="ox" id="ox" aria-label="閉じる">×</button></div>`;
+ if(cmd)h+=`<div class="ost n" id="ost">${ordStat()}</div>`;
+ h+=`<div class="olog" id="olog"></div>`;
+ if(cmd){const M=k=>`<button class="obtn${ord.main===k?' on':''}" data-o="m:${k}" aria-pressed="${ord.main===k}"><b>${ORD[k]}</b></button>`;
+  const T=(k,l)=>`<button class="obtn${ord[k]?' on':''}" data-o="t:${k}" aria-pressed="${!!ord[k]}"><b>${l}</b><small>${ord[k]?'ON':'OFF'}</small></button>`;
+  const war=cities.find(c=>c.war&&c.war.a===ME);
+  const TI={pol:ICON.flag,atk:ICON.sword,mov:ICON.tp,tog:'<svg viewBox="0 0 30 30"><rect x="3" y="9" width="24" height="12" rx="6" fill="none" stroke="#fff" stroke-width="2.4"/><circle cx="20" cy="15" r="4.2" fill="#fff"/></svg>'};
+  h+=`<div class="otabs" role="tablist">${[['pol','方針'],['atk','攻撃'],['mov','移動'],['tog','切替']].map(([k,l])=>`<button class="otab${ordTab===k?' on':''}" role="tab" aria-selected="${ordTab===k}" data-o="tab:${k}"><i>${TI[k]}</i>${l}</button>`).join('')}</div><div class="obody" role="tabpanel">`;
+  if(ordTab==='pol')h+=`<div class="ogrid3">${['cap','turtle','raid','city','hold','free'].map(M).join('')}</div>`;
+  if(ordTab==='atk'&&ordView==='decl')h+=`<div class="ost n">宣戦 残り ${3-(AL[ME].decl||0)}回</div><div class="ogrid">${cities.map((c,i)=>{const why=canDeclare(ME,i);return `<button class="obtn" data-o="d${i}" ${why?'disabled':''}><b>Lv.${c.lv} ${esc(c.n)}</b><small>${c.own>=0?'['+esc(AL[c.own].tag)+']':'持ち主なし'}${why?'・'+esc(why):''}</small></button>`}).join('')}</div><button class="obtn wide" data-o="back"><b>戻る</b></button>`;
+  else if(ordTab==='atk')h+=`<div class="ogrid"><button class="obtn r" data-o="op"><b>同時集結</b></button><button class="obtn r" data-o="timed"><b>一斉着弾</b></button><button class="obtn r" data-o="counter"><b>反撃の集結</b></button><button class="obtn y" data-o="decl"><b>都市に宣戦</b>${war?`<small>${esc(war.n)}に宣戦中</small>`:''}</button></div>`;
+  if(ordTab==='mov')h+=`<div class="ogrid"><button class="obtn" data-o="recall"><b>全員戻る</b></button><button class="obtn" data-o="rp"><b>集結地点に集まる</b></button><button class="obtn" data-o="enter"><b>禁域に入る</b></button><button class="obtn" data-o="exit"><b>禁域を出てバリア</b></button></div>`;
+  if(ordTab==='tog')h+=`<div class="ogrid3">${T('frost','フロストスターを守る')}${T('wallOff','城の守りを外す')}${T('rush','一斉突撃')}</div>`;
+  h+=`</div>`}
+ el.innerHTML=h;$('#ox').onclick=closeOrd;const L=$('#olog');L.innerHTML=chatL.slice(-40).map(chatLine).join('');L.scrollTop=L.scrollHeight;
+ el.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>ordDo(b.dataset.o))}
+function ordDo(o){
+ if(o==='role'){S.role=S.role==='cmd'?'me':'cmd';saveS();
+  if(S.role==='me'){castles.forEach(c=>{if(c.a===ME){c.mo='free';c.moNext=undefined;c.fr=false;c.frNext=undefined}});ord.main='free';ord.frost=false;pend=[];strip('たこねこ操作に戻りました')}
+  else strip('指揮官になりました');drawChat(true);drawOrd();ui();return}
+ if(o==='back'){ordView='main';drawOrd();return}
+ if(o.startsWith('tab:')){ordTab=o.slice(4);ordView='main';drawOrd();return}
+ if(o==='decl'){ordTab='atk';ordView='decl';drawOrd();return}
+ if(/^d\d$/.test(o)){cmdDeclare(+o.slice(1));ordView='main';drawOrd();return}
+ if(o.startsWith('m:')){const k=o.slice(2);if((k==='cap'||k==='turtle')&&!eligible(ME))strip('王都への攻撃資格がありません');if(k==='city'&&!cities.some(c=>c.war&&c.war.a===ME))strip('宣戦中の都市がありません');
+  const war=cities.find(c=>c.war&&c.war.a===ME);
+  setMain(k);cmdSay({cap:'【王都】王都を取りに行きます！集結が立ったら空いてる人はどんどん入ってください。取ったら駐屯を30まで埋めて、減った部隊は戻してすぐ入れ直しで🙏',
+   turtle:'【守り】王都の守りを固めます🛡 外には出ないで、駐屯は強い部隊から30まで。満員なら弱い部隊と入れ替えてください',
+   raid:'【城焼き】禁域にいる敵の城を焼きます🔥 守りの薄い近くの城から1軍で続けて叩いてください。兵が半分を切ったら一度戻して',
+   city:`【都市】${war?war.n:'宣戦した都市'}を攻めます⚔ 守備兵は毎回出るので、1軍・2軍どんどん当ててください`,
+   hold:'【待機】いったん待機でお願いします。出撃はしないで、城で部隊を回復させてください',
+   free:'【各自】ここからは各自の判断でOKです👍 無理はしないで、行ける所へ'}[k],{cap:'atk',turtle:'def',raid:'atk',city:'city',hold:'hold',free:'g'}[k]);drawOrd();ui();return}
+ if(o==='t:frost'){setFrost(!ord.frost);cmdSay(ord.frost?`【フロストスター】強い部隊から${S.frostN}部隊、フロストスターに駐屯お願いします🛡 ここを落とされると王都に攻撃できなくなります！`:'【フロストスター】フロストスターの駐屯は解除します。王都の方へ戻ってください',ord.frost?'def':'g');drawOrd();ui();return}
+ if(o==='t:wallOff'){ord.wallOff=!ord.wallOff;cmdSay(ord.wallOff?'【城】禁域の城は守りを外してOKです。部隊は全部王都へ！焼かれても戻ってくれば大丈夫':'【城】城の守りを入れておいてください。焼かれないように1部隊は残しで🛡','g');drawChat(true);drawOrd();return}
+ if(o==='t:rush'){ord.rush=!ord.rush;cmdSay(ord.rush?'【一斉突撃】都市への一斉突撃いきます⚔ 5分ごとに順番に出すので、オフラインの人の部隊もお借りします':'【一斉突撃】一斉突撃はいったん止めます',ord.rush?'city':'g');drawOrd();return}
+ if(o==='op'){cmdOp();drawOrd();return}
+ if(o==='timed'){cmdTimed();drawOrd();return}
+ if(o==='counter'){cmdCounter();drawOrd();return}
+ if(o==='rp'){if(!rp){strip('集結地点がありません');return}pushOne('rp');cmdSay(`【集結地点】集結地点（${rp.k==='cap'?'王都':rp.k==='city'?cities[rp.i].n:`X:${CAPXY.x+rp.x} Y:${CAPXY.y+rp.y}`}）に集まってください📍 部隊を全部城に戻してから同盟移転で！`,'mov');drawOrd();ui();return}
+ if(o==='recall'||o==='enter'||o==='exit'){pushOne(o);if(o==='recall')setMain('hold');cmdSay({recall:'【撤収】全員いったん城へ戻ってください！集結・駐屯も解除で、次の指示まで待機です',enter:'【禁域】王都禁域に入ってください！部隊を全部城に戻してから移転で。禁域の中はバリアが張れないので気をつけて🙏',exit:'【退避】禁域から出てバリアを張ってください🛡 戦意高揚中の人は切れてから'}[o],{recall:'ret',enter:'mov',exit:'bar'}[o]);drawOrd();ui();return}}
+
+function finish(w){if(over)return;over=true;paused=true;render();showResult(w)}
+
+/* ================= 描く ================= */
+function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;CV.width=W*DPR;CV.height=H*DPR;G.setTransform(DPR,0,0,DPR,0,0)}
+const sx=x=>W/2+(x-cam.x)*cam.T, sy=y=>H/2-(y-cam.y)*cam.T*K;
+function txt(s,x,y,sz,col,al='center',stroke=3){G.font=`800 ${sz}px "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif`;G.textAlign=al;G.textBaseline='middle';G.lineJoin='round';G.lineWidth=stroke;G.strokeStyle='#1d2235';G.strokeText(s,x,y);G.fillStyle=col;G.fillText(s,x,y)}
+function hex(x,y,r,fill,label){G.beginPath();for(let i=0;i<6;i++){const a=Math.PI/3*i;G.lineTo(x+r*Math.cos(a),y+r*Math.sin(a)*.86)}G.closePath();G.fillStyle=fill;G.fill();G.lineWidth=1.5;G.strokeStyle='#fff';G.stroke();if(label)txt(label,x,y+.5,r*1.05,'#fff','center',2.5)}
+function dome(x,y,rx,ry){const g=G.createRadialGradient(x,y-ry*.3,rx*.2,x,y,rx);g.addColorStop(0,'rgba(140,200,255,0)');g.addColorStop(.85,'rgba(90,160,255,.08)');g.addColorStop(1,'rgba(180,225,255,.32)');G.fillStyle=g;G.beginPath();G.ellipse(x,y,rx,ry,0,0,Math.PI*2);G.fill();G.strokeStyle='rgba(210,240,255,.6)';G.lineWidth=1.5;G.stroke()}
+function drawGround(){G.fillStyle='#bab9d8';G.fillRect(0,0,W,H);const T=cam.T;
+ // 領地（勢力地図の区画。色は勢力地図と同じ：lst1 緑・TBST 紫・Valk 青）
+ const TC=TCOL;
+ [3,0,1,2].forEach(i=>{const P=terrPoly(i);G.beginPath();P.forEach(([x,y],k)=>k?G.lineTo(sx(x),sy(y)):G.moveTo(sx(x),sy(y)));G.closePath();G.fillStyle=`rgba(${TC[i]},.13)`;G.fill();G.strokeStyle=`rgba(${TC[i]},.85)`;G.lineWidth=3;G.stroke()});
+ if(T<9){[[0,Z.x0-24,16,'フロストスター郡'],[2,Z.x1*.45,Z.y1+12,'ドーンフレイム郡'],[1,Z.x1*.55,Z.y0-12,'ゴールドメイン郡'],[3,-115,-6,'WAY7 の都市']].forEach(([i,x,y,n])=>txt(`${n} [${AL[i].tag}]`,sx(x),sy(y),12,'#fff','center',3))}
+ // 禁域の中は少しだけ色を変える（見た目は仮）
+ const x0=sx(Z.x0-.5),x1=sx(Z.x1+.5),y0=sy(Z.y1+.5),y1=sy(Z.y0-.5);
+ G.fillStyle='rgba(120,90,150,.07)';G.fillRect(x0,y0,x1-x0,y1-y0);
+ if(T>=16){G.strokeStyle='rgba(255,255,255,.07)';G.lineWidth=1;const a=Math.floor(cam.x-W/2/T)-1,b=Math.ceil(cam.x+W/2/T)+1;for(let x=a;x<=b;x++){G.beginPath();G.moveTo(sx(x-.5),0);G.lineTo(sx(x-.5),H);G.stroke()}
+  const c=Math.floor(cam.y-H/2/T/K)-1,d=Math.ceil(cam.y+H/2/T/K)+1;for(let y=c;y<=d;y++){G.beginPath();G.moveTo(0,sy(y-.5));G.lineTo(W,sy(y-.5));G.stroke()}}
+ for(const d of deco){const X=sx(d.x),Y=sy(d.y);if(X<-30||X>W+30||Y<-30||Y>H+30)continue;if(occ.has(key(d.x,d.y)))continue;const s=T*d.s*.55;
+  if(d.k==='t'){G.fillStyle='rgba(60,60,90,.18)';G.beginPath();G.ellipse(X,Y+s*.2,s*.5,s*.18,0,0,7);G.fill();G.fillStyle='#4f7b72';G.beginPath();G.moveTo(X,Y-s*1.3);G.lineTo(X+s*.45,Y);G.lineTo(X-s*.45,Y);G.fill();G.fillStyle='#f4f6ff';G.beginPath();G.moveTo(X,Y-s*1.3);G.lineTo(X+s*.22,Y-s*.75);G.lineTo(X-s*.22,Y-s*.75);G.fill()}
+  else if(d.k==='r'){G.fillStyle='#9d9cbc';G.beginPath();G.ellipse(X,Y,s*.45,s*.28,0,0,7);G.fill();G.fillStyle='#e9ebf7';G.beginPath();G.ellipse(X-s*.08,Y-s*.1,s*.3,s*.14,0,0,7);G.fill()}
+  else{G.fillStyle='rgba(235,236,250,.55)';G.beginPath();G.ellipse(X,Y,s*1.1,s*.45,0,0,7);G.fill()}}
+ // 禁域の線（見た目は仮）
+ G.setLineDash([10,7]);G.strokeStyle='rgba(200,50,70,.85)';G.lineWidth=2.5;G.strokeRect(x0,y0,x1-x0,y1-y0);G.setLineDash([]);
+ if(T>=4){[[sx(0),y0+12],[sx(0),y1-12],[x0+34,sy(0)],[x1-34,sy(0)]].forEach(([X,Y])=>txt('王都禁域',X,Y,12,'#ffd0d4','center',3))}}
+let NAMES=[];
+// 集結地点の印：紫の旗の盾に王冠、上に白い吹き出し「同盟集結地点」（12/6 16:48 の王国マップの画面）
+function rpMark(){if(!rp)return null;if(rp.k==='cap')return [-(S.capR+3),1];if(rp.k==='city'){const c=cities[rp.i];return [c.x-4,c.y+1]}return [rp.x,rp.y]}
+function rpShield(X,Y,h){const w=h*.78,top=Y-h;G.lineJoin='round';
+ G.fillStyle='#7d4fc8';G.beginPath();G.moveTo(X-w*.5,top+h*.1);G.quadraticCurveTo(X,top-h*.02,X+w*.5,top+h*.1);G.lineTo(X+w*.46,top+h*.62);G.quadraticCurveTo(X+w*.3,top+h*.86,X,Y);G.quadraticCurveTo(X-w*.3,top+h*.86,X-w*.46,top+h*.62);G.closePath();G.fill();
+ G.lineWidth=Math.max(1.5,h*.06);G.strokeStyle='#5b2fa3';G.stroke();
+ G.fillStyle='#9b6be6';G.beginPath();G.moveTo(X-w*.38,top+h*.18);G.quadraticCurveTo(X,top+h*.1,X+w*.38,top+h*.18);G.lineTo(X+w*.35,top+h*.6);G.quadraticCurveTo(X+w*.22,top+h*.8,X,Y-h*.1);G.quadraticCurveTo(X-w*.22,top+h*.8,X-w*.35,top+h*.6);G.closePath();G.fill();
+ G.fillStyle='#a77cf0';G.strokeStyle='#5b2fa3';G.lineWidth=Math.max(1,h*.04);G.beginPath();if(G.roundRect)G.roundRect(X-w*.62,top+h*.02,w*1.24,h*.1,h*.05);else G.rect(X-w*.62,top+h*.02,w*1.24,h*.1);G.fill();G.stroke();
+ const cy=top+h*.44,cw=w*.27,ch=h*.24;G.fillStyle='#55259a';G.beginPath();G.moveTo(X-cw,cy+ch*.45);G.lineTo(X-cw,cy-ch*.45);G.lineTo(X-cw*.5,cy-ch*.05);G.lineTo(X,cy-ch*.62);G.lineTo(X+cw*.5,cy-ch*.05);G.lineTo(X+cw,cy-ch*.45);G.lineTo(X+cw,cy+ch*.45);G.closePath();G.fill();
+ G.fillRect(X-cw,cy+ch*.62,cw*2,ch*.24);
+ G.fillStyle='#b48cf5';[-1,1].forEach(d=>{G.beginPath();G.arc(X+d*w*.62,top+h*.07,h*.065,0,7);G.fill()})}
+function drawRP(){const p=rpMark();if(!p)return;const T=cam.T,X=sx(p[0]),Y=sy(p[1]);if(X<-90||X>W+90||Y<-140||Y>H+60)return;
+ const h=Math.max(38,Math.min(72,T*2.7));rpShield(X,Y,h);
+ const fs=Math.max(10,Math.min(13,h*.24)),bw=fs*6.9,bh=fs*1.9,by=Y-h-bh-fs*.6;
+ G.fillStyle='#fff';G.strokeStyle='rgba(0,0,0,.25)';G.lineWidth=1;G.beginPath();if(G.roundRect)G.roundRect(X-bw/2,by,bw,bh,fs*.5);else G.rect(X-bw/2,by,bw,bh);G.fill();G.stroke();
+ G.beginPath();G.moveTo(X-fs*.4,by+bh-.5);G.lineTo(X,by+bh+fs*.5);G.lineTo(X+fs*.4,by+bh-.5);G.closePath();G.fill();
+ G.font=`700 ${fs}px "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif`;G.textAlign='center';G.textBaseline='middle';G.fillStyle='#333';G.fillText('同盟集結地点',X,by+bh/2)}
+// 城の札：名前の帯は黒地に金の縁、Lv は帯の下の白い六角の板（録画の [WoF]… と「20」の板）
+function lvPlate(x,y,h,lv){const w=h*2.1;G.beginPath();G.moveTo(x-w/2,y-h/2);G.lineTo(x+w/2,y-h/2);G.lineTo(x+w/2+h*.35,y);G.lineTo(x+w/2,y+h/2);G.lineTo(x-w/2,y+h/2);G.lineTo(x-w/2-h*.35,y);G.closePath();
+ G.fillStyle='#f4f5f8';G.fill();G.lineWidth=1.2;G.strokeStyle='#5d6377';G.stroke();G.font=`900 ${h*.82}px "M PLUS Rounded 1c",sans-serif`;G.textAlign='center';G.textBaseline='middle';G.fillStyle='#2a2f3e';G.fillText(lv,x,y+.5)}
+function drawPlate(n){if(n[0]==='lv'){lvPlate(n[2],n[3],n[4]*1.15,n[1]);return}
+ const [,nm,x,y,fs,col,lv]=n;G.font=`800 ${fs}px "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif`;const tw=G.measureText(nm).width;const w=tw+fs*1.6,h=fs*1.55;
+ G.fillStyle='rgba(38,26,20,.86)';rr(x-w/2,y-h/2,w,h,h/2);G.fill();G.lineWidth=1.4;G.strokeStyle='#d6a84a';G.stroke();
+ G.textAlign='center';G.textBaseline='middle';G.fillStyle=col;G.fillText(nm,x,y+.5);
+ lvPlate(x,y+h*.5+fs*.28,fs*1.05,lv)}
+function isoBox(x,y,a,h,top,left,right){const b=a*.5;
+ G.fillStyle=left;G.beginPath();G.moveTo(x-a,y);G.lineTo(x,y+b);G.lineTo(x,y+b-h);G.lineTo(x-a,y-h);G.closePath();G.fill();
+ G.fillStyle=right;G.beginPath();G.moveTo(x,y+b);G.lineTo(x+a,y);G.lineTo(x+a,y-h);G.lineTo(x,y+b-h);G.closePath();G.fill();
+ G.fillStyle=top;G.beginPath();G.moveTo(x-a,y-h);G.lineTo(x,y+b-h);G.lineTo(x+a,y-h);G.lineTo(x,y-b-h);G.closePath();G.fill()}
+function pyramid(x,y,a,h,c1,c2){const b=a*.5;G.fillStyle=c1;G.beginPath();G.moveTo(x-a,y);G.lineTo(x,y+b);G.lineTo(x,y-h);G.closePath();G.fill();G.fillStyle=c2;G.beginPath();G.moveTo(x,y+b);G.lineTo(x+a,y);G.lineTo(x,y-h);G.closePath();G.fill()}
+function castleArt(X,Y,T,own){const u=T,a=u*1.18,b=a*.5,hw=u*.42,Yb=Y+u*.12;
+ const R1=own?'#4f8fe6':'#ec7a95',R2=own?'#2f62b8':'#b9485f',AC=own?'#3f7fd8':'#d9506e';
+ G.fillStyle='rgba(40,40,70,.24)';G.beginPath();G.ellipse(X+u*.08,Yb+u*.12,a*1.08,b*1.25,0,0,7);G.fill();
+ const tw=(x,y)=>{isoBox(x,y,u*.24,u*.62,'#dfe2ea','#aeb2c0','#c8ccd8');G.fillStyle=AC;G.fillRect(x-u*.05,y-u*.42,u*.1,u*.16);pyramid(x,y-u*.62,u*.27,u*.26,R1,R2)};
+ tw(X,Yb-b);
+ // 外壁と中庭
+ G.fillStyle='#a3a8b7';G.beginPath();G.moveTo(X-a,Yb);G.lineTo(X,Yb+b);G.lineTo(X,Yb+b-hw);G.lineTo(X-a,Yb-hw);G.closePath();G.fill();
+ G.fillStyle='#c4c8d4';G.beginPath();G.moveTo(X,Yb+b);G.lineTo(X+a,Yb);G.lineTo(X+a,Yb-hw);G.lineTo(X,Yb+b-hw);G.closePath();G.fill();
+ G.fillStyle='#8e93a4';G.beginPath();G.moveTo(X-a,Yb-hw);G.lineTo(X,Yb+b-hw);G.lineTo(X+a,Yb-hw);G.lineTo(X,Yb-b-hw);G.closePath();G.fill();
+ G.fillStyle='#b6bac8';G.beginPath();G.moveTo(X-a*.8,Yb-hw);G.lineTo(X,Yb+b*.8-hw);G.lineTo(X+a*.8,Yb-hw);G.lineTo(X,Yb-b*.8-hw);G.closePath();G.fill();
+ // 壁の旗（同盟の色）と門
+ G.fillStyle=AC;G.fillRect(X-a*.55,Yb+b*.45-hw*.95,u*.14,hw*.55);G.fillRect(X+a*.45,Yb+b*.45-hw*.95,u*.14,hw*.55);
+ G.fillStyle='#5b4a3e';G.beginPath();G.moveTo(X-u*.13,Yb+b-u*.02);G.lineTo(X-u*.13,Yb+b-hw*.6);G.quadraticCurveTo(X,Yb+b-hw*.85,X+u*.13,Yb+b-hw*.6);G.lineTo(X+u*.13,Yb+b-u*.02);G.closePath();G.fill();
+ // 胸壁（手前の2辺）
+ G.fillStyle='#dfe2ea';for(let i=1;i<6;i++){const f=i/6;G.fillRect(X-a+a*f-u*.045,Yb-hw+b*f-u*.11,u*.09,u*.11);G.fillRect(X+a*f-u*.045,Yb+b-hw-b*f-u*.11,u*.09,u*.11)}
+ // 天守：箱と三角屋根と旗
+ isoBox(X,Yb-hw*.4,u*.48,u*.78,'#e6e8ef','#b3b7c5','#cfd3de');
+ G.fillStyle=AC;G.fillRect(X-u*.3,Yb-hw*.4-u*.52,u*.12,u*.2);G.fillRect(X+u*.18,Yb-hw*.4-u*.52,u*.12,u*.2);
+ const ry=Yb-hw*.4-u*.78;pyramid(X,ry,u*.56,u*.58,R1,R2);
+ G.strokeStyle='#5a4a3a';G.lineWidth=Math.max(1,u*.06);G.beginPath();G.moveTo(X,ry-u*.56);G.lineTo(X,ry-u*.95);G.stroke();
+ G.fillStyle=own?'#3f7fd8':'#e2384d';G.beginPath();G.moveTo(X,ry-u*.95);G.lineTo(X+u*.42,ry-u*.85);G.lineTo(X+u*.27,ry-u*.79);G.lineTo(X+u*.42,ry-u*.73);G.lineTo(X,ry-u*.73);G.closePath();G.fill();
+ tw(X-a,Yb);tw(X+a,Yb);tw(X,Yb+b)}
+function drawCastle(c){const T=cam.T,X=sx(c.x),Y=sy(c.y);const w=T*2.6;
+ if(X<-w*2||X>W+w*2||Y<-w*2||Y>H+w*2)return;
+ const mine=c.me,own=c.a===ME,enemy=hostileK(ME,c.a);
+ if(T<6){const col=mine?'#4fd06a':own?'#3f86e6':'#f2f2f7';const s=Math.max(4,T*1.3);
+  G.fillStyle=col;G.strokeStyle='#fff';G.lineWidth=1;G.beginPath();G.moveTo(X-s/2,Y+s/2);G.lineTo(X-s/2,Y-s/6);G.lineTo(X,Y-s/1.6);G.lineTo(X+s/2,Y-s/6);G.lineTo(X+s/2,Y+s/2);G.closePath();G.fill();G.stroke();
+  if(c.burnT>t){G.fillStyle='rgba(255,120,40,.8)';G.beginPath();G.arc(X,Y-s,s*.35,0,7);G.fill()}
+  if(mine)txt(c.nm,X,Y+s*.9,10,'#7dfc96','center',2.5);return}
+ castleArt(X,Y,T,own);
+ if(c.burnT>t){const p=performance.now()/120;G.fillStyle='rgba(255,90,40,.35)';G.beginPath();G.ellipse(X,Y-T*.4,T*1.1,T*.8,0,0,7);G.fill();
+  for(let i=0;i<4;i++){const fx0=X+(i-1.5)*T*.32,fh=T*(.4+.18*Math.sin(p+i*1.7));G.fillStyle=i%2?'#ffb84a':'#ff6a2a';G.beginPath();G.moveTo(fx0-T*.2,Y-T*.3);G.quadraticCurveTo(fx0,Y-T*.3-fh*1.6,fx0+T*.2,Y-T*.3);G.fill()}}
+ if(c.gar.length&&T>=8){G.fillStyle='#2f7fd6';rr(X+T*.75,Y-T*1.9,T*1.1,T*.55,3);G.fill();txt(`援${c.gar.length}`,X+T*1.3,Y-T*1.63,Math.max(9,T*.38),'#fff','center',2)}
+ const by=Y+T*.66;
+ if(T>=13||mine){let nm=c.nm;if(nm.length>9)nm=nm.slice(0,8)+'…';NAMES.push(['plate',(own?'':`[${AL[c.a].tag}]`)+nm,X,by,Math.max(9,Math.min(12,T*.5)),mine?'#9dfc8a':own?'#cfeeff':'#fff',String(c.lv)])}
+ else NAMES.push(['lv',String(c.lv),X,by+T*.25,Math.max(8,T*.42)]);
+ if(shielded(c))dome(X,Y-T*.35,T*1.35,T*1.05);
+ if(c.dur<S.durMax&&T>=11){const bw=T*1.6;G.fillStyle='#1a1f2c';G.fillRect(X-bw/2,Y-T*1.4,bw,4);G.fillStyle='#ffb340';G.fillRect(X-bw/2,Y-T*1.4,bw*Math.max(0,c.dur/S.durMax),4)}}
+// 廃墟：3×3マスに木の土台と折れた杭（オシムさんの画面）。札は出ない
+function drawRuin(r){const T=cam.T,X=sx(r.x),Y=sy(r.y);if(X<-60||X>W+60||Y<-60||Y>H+60)return;
+ if(T<6){G.fillStyle='#8a6a4a';G.fillRect(X-T*.7,Y-T*.4,T*1.4,T*.8);return}
+ G.fillStyle='rgba(50,50,80,.18)';G.beginPath();G.ellipse(X,Y+T*.25,T*1.1,T*.42,0,0,7);G.fill();
+ G.fillStyle='#b98a55';G.beginPath();G.moveTo(X,Y-T*.62*K);G.lineTo(X+T*1.05,Y);G.lineTo(X,Y+T*.62*K);G.lineTo(X-T*1.05,Y);G.closePath();G.fill();
+ G.fillStyle='#8c6236';G.beginPath();G.moveTo(X-T*1.05,Y);G.lineTo(X,Y+T*.62*K);G.lineTo(X+T*1.05,Y);G.lineTo(X+T*1.05,Y+T*.14);G.lineTo(X,Y+T*.62*K+T*.14);G.lineTo(X-T*1.05,Y+T*.14);G.closePath();G.fill();
+ G.fillStyle='#6f6a78';G.fillRect(X-T*.55,Y-T*.18,T*1.1,T*.12);
+ [[-.6,.15,.55],[-.3,-.1,.4],[.05,-.25,.6],[.4,-.05,.45],[.7,.12,.5],[-.1,.2,.35],[.25,.25,.42]].forEach(([dx,dy,h])=>{const x=X+dx*T,y=Y+dy*T;G.fillStyle='#5b3d22';G.fillRect(x-T*.06,y-h*T,T*.12,h*T);G.fillStyle='#7a5532';G.fillRect(x-T*.06,y-h*T,T*.05,h*T)});
+ G.strokeStyle='#5b3d22';G.lineWidth=Math.max(1,T*.07);G.beginPath();G.moveTo(X-T*.6,Y-T*.2);G.lineTo(X-T*.3,Y-T*.35);G.moveTo(X+.4*T,Y-T*.3);G.lineTo(X+.7*T,Y-T*.18);G.stroke()}
+// 都市：石の台に城壁と塔、持ち主の色の屋根と旗（絵は独自。大きさは仮）
+function drawCity(c,i){const T=cam.T,X=sx(c.x),Y=sy(c.y);if(X<-160||X>W+160||Y<-160||Y>H+160)return;
+ const col=c.own>=0?`rgb(${TCOL[c.own]})`:'#ddd';const war=c.war&&t<c.war.until;const tag=c.own>=0?`[${AL[c.own].tag}]`:'持ち主なし';
+ if(T<6){const s=Math.max(8,T*2.2);G.fillStyle='#8f8da6';G.fillRect(X-s*.8,Y-s*.45,s*1.6,s*.85);G.fillStyle=col;G.beginPath();G.moveTo(X-s*.95,Y-s*.45);G.lineTo(X,Y-s*1.3);G.lineTo(X+s*.95,Y-s*.45);G.closePath();G.fill();
+  G.strokeStyle='#fff';G.lineWidth=1.3;G.strokeRect(X-s*.8,Y-s*.45,s*1.6,s*.85);
+  txt(`Lv.${c.lv} ${c.n}`,X,Y+s*.85,10,'#fff','center',2.5);txt(tag,X,Y+s*.85+12,9,c.own===ME?'#7dfc96':'#fff','center',2.5);
+  if(war){txt('⚔',X+s*1.25,Y-s*.9,13,'#ff6a5a','center',2.5);const bw=s*2.2;G.fillStyle='#1a1f2c';G.fillRect(X-bw/2,Y-s*1.75,bw,3);G.fillStyle='#ffb340';G.fillRect(X-bw/2,Y-s*1.75,bw*Math.max(0,c.dur/S.cityDur),3)}return}
+ const r=2.7;G.fillStyle='rgba(50,50,80,.25)';G.beginPath();G.ellipse(X,Y+T*.45,T*r*1.05,T*r*K*.95,0,0,7);G.fill();
+ G.fillStyle='#8f8da6';G.beginPath();G.ellipse(X,Y+T*.18,T*r,T*r*K,0,0,7);G.fill();G.fillStyle='#c9c7d8';G.beginPath();G.ellipse(X,Y,T*r,T*r*K,0,0,7);G.fill();
+ G.fillStyle='#d8dae4';G.fillRect(X-T*1.8,Y-T*.7,T*3.6,T*.8);G.fillStyle='#b5b8c6';G.fillRect(X-T*1.8,Y-T*.02,T*3.6,T*.14);
+ for(let k=0;k<7;k++){G.fillStyle='#e8eaf2';G.fillRect(X-T*1.8+k*T*.54,Y-T*.86,T*.3,T*.18)}
+ const tw=(dx,h,wd)=>{const x=X+dx*T,y=Y-T*.35;G.fillStyle='#eceef5';G.fillRect(x-wd*T/2,y-h*T,wd*T,h*T);G.fillStyle='#c4c7d4';G.fillRect(x+wd*T*.1,y-h*T,wd*T*.4,h*T);
+  G.fillStyle=col;G.beginPath();G.moveTo(x-wd*T*.72,y-h*T);G.lineTo(x,y-h*T-wd*T*1.25);G.lineTo(x+wd*T*.72,y-h*T);G.fill()};
+ tw(-1.6,.8,.5);tw(1.6,.8,.5);tw(-.75,1.25,.6);tw(.75,1.25,.6);tw(0,1.9,.85);
+ G.fillStyle='#5a4a3a';G.fillRect(X-1,Y-T*3.6,2,T*1.1);G.fillStyle=col;G.beginPath();G.moveTo(X+1,Y-T*3.6);G.lineTo(X+T*1.05,Y-T*3.38);G.lineTo(X+1,Y-T*3.12);G.fill();
+ if(c.prot>t)dome(X,Y-T*.9,T*r*1.15,T*2.6);
+ const ly=Y+T*r*K+11;
+ txt(`Lv.${c.lv} ${c.n}`,X,ly,Math.max(10,Math.min(13,T*.5)),'#fff','center',3);txt(tag,X,ly+14,11,c.own===ME?'#7dfc96':'#fff','center',3);
+ if(c.gar.length)txt(`駐屯 ${c.gar.length}/${S.cityGar}`,X,ly+28,10,'#dfe4ee','center',2.5);
+ if(war||c.dur<S.cityDur){const bw=Math.max(70,T*4.2),by=Y-T*4.1;G.fillStyle='#1a1f2c';G.fillRect(X-bw/2,by,bw,6);G.fillStyle='#ffb340';G.fillRect(X-bw/2,by,bw*Math.max(0,c.dur/S.cityDur),6);
+  txt(`耐久 ${Math.max(0,Math.round(c.dur/1000))}K/${Math.round(S.cityDur/1000)}K`,X,by-9,10,'#fff','center',2.5)}
+ if(war){const s=Math.max(11,T*.62);G.save();G.translate(X+T*2.6,Y-T*2.4);G.strokeStyle='#d9372a';G.lineWidth=s*.32;G.lineCap='round';G.beginPath();G.moveTo(-s,-s);G.lineTo(s,s);G.moveTo(s,-s);G.lineTo(-s,s);G.stroke();G.strokeStyle='#ff8a74';G.lineWidth=s*.12;G.stroke();G.restore();
+  txt(`[${AL[c.war.a].tag}] 宣戦中`,X+T*2.6,Y-T*2.4+s*1.7,10,'#ffb0a0','center',2.5)}}
+function drawBal(b,i){const T=cam.T,X=sx(b.x),Y=sy(b.y);if(X<-80||X>W+80||Y<-80||Y>H+80)return;
+ G.fillStyle='rgba(50,50,80,.22)';G.beginPath();G.ellipse(X,Y+T*.3,T*1.1,T*.4,0,0,7);G.fill();
+ G.fillStyle='#8f8aa0';G.beginPath();G.ellipse(X,Y,T*.9,T*.42,0,0,7);G.fill();G.fillStyle='#a7a2b8';G.fillRect(X-T*.9,Y-T*.55,T*1.8,T*.55);G.fillStyle='#bdb8cc';G.beginPath();G.ellipse(X,Y-T*.55,T*.9,T*.42,0,0,7);G.fill();
+ const ang=Math.atan2(-(0-b.y)*K,(0-b.x));G.save();G.translate(X,Y-T*.8);G.rotate(ang);G.fillStyle='#8a5a2c';G.fillRect(-T*.15,-T*.1,T*1.2,T*.2);G.strokeStyle='#5a3a1c';G.lineWidth=Math.max(1.5,T*.12);G.beginPath();G.arc(T*.75,0,T*.6,Math.PI*.6,Math.PI*1.4);G.stroke();G.fillStyle='#d6d9e6';G.beginPath();G.moveTo(T*1.3,0);G.lineTo(T*1.1,-T*.1);G.lineTo(T*1.1,T*.1);G.fill();G.restore();
+ const active=S.mode==='duel'&&t>=PRE;
+ if(!active)dome(X,Y-T*.4,T*1.45,T*1.2);
+ if(active&&b.own>=0){G.fillStyle=b.own===ME?'#3f86e6':hostile(ME,b.own)?'#d9372a':'#ddd';G.beginPath();G.moveTo(X-T*.9,Y-T*2.7);G.lineTo(X+T*.1,Y-T*2.7);G.lineTo(X+T*.1,Y-T*2);G.lineTo(X-T*.9,Y-T*2);G.fill();txt(`${b.gar.length}/20`,X+T*.9,Y-T*2.35,11,'#fff','left')}
+ if(T>=7)txt(b.n,X,Y+T*.75,Math.max(9,Math.min(12,T*.5)),'#fff','center',3)}
+function drawCap(){const T=cam.T,X=sx(0),Y=sy(0),R=S.capR;const rx=R*T,ry=R*T*K;
+ G.fillStyle='rgba(50,50,80,.25)';G.beginPath();G.ellipse(X,Y+ry*.25,rx*1.05,ry*1.0,0,0,7);G.fill();
+ G.fillStyle='#c9922f';G.beginPath();G.ellipse(X,Y+ry*.12,rx,ry,0,0,7);G.fill();
+ G.fillStyle='#e9b54a';G.beginPath();G.ellipse(X,Y,rx,ry,0,0,7);G.fill();
+ G.fillStyle='#d1ccc0';G.beginPath();G.ellipse(X,Y,rx*.86,ry*.86,0,0,7);G.fill();
+ G.fillStyle='#b4ae9f';G.beginPath();G.ellipse(X,Y-ry*.05,rx*.7,ry*.7,0,0,7);G.fill();
+ G.fillStyle='#e6e2d6';G.beginPath();G.ellipse(X,Y-ry*.12,rx*.64,ry*.62,0,0,7);G.fill();
+ // 木
+ for(let i=0;i<14;i++){const a=i/14*Math.PI*2;const x=X+Math.cos(a)*rx*.8,y=Y+Math.sin(a)*ry*.78;if(Math.sin(a)>.55)continue;const s=T*.55;G.fillStyle='#4f7b72';G.beginPath();G.moveTo(x,y-s*1.6);G.lineTo(x+s*.5,y);G.lineTo(x-s*.5,y);G.fill();G.fillStyle='#f4f6ff';G.beginPath();G.moveTo(x,y-s*1.6);G.lineTo(x+s*.25,y-s*.95);G.lineTo(x-s*.25,y-s*.95);G.fill()}
+ const tw=(dx,dy,h,wd)=>{const x=X+dx*T,y=Y-dy*T*K;G.fillStyle='#ecebf2';G.fillRect(x-wd*T/2,y-h*T,wd*T,h*T);G.fillStyle='#c9c7d6';G.fillRect(x+wd*T*.1,y-h*T,wd*T*.4,h*T);G.fillStyle='#3e6fc4';G.beginPath();G.moveTo(x-wd*T*.7,y-h*T);G.lineTo(x,y-h*T-wd*T*1.5);G.lineTo(x+wd*T*.7,y-h*T);G.fill();G.fillStyle='#f6f8ff';G.beginPath();G.moveTo(x-wd*T*.3,y-h*T-wd*T*.9);G.lineTo(x,y-h*T-wd*T*1.5);G.lineTo(x+wd*T*.3,y-h*T-wd*T*.9);G.fill()};
+ [[-3.4,1.5,1.4,.7],[3.4,1.5,1.4,.7],[-2,2.8,1.6,.8],[2,2.8,1.6,.8],[0,1.2,2.6,1.3],[-1.2,-.4,1.9,.9],[1.2,-.4,1.9,.9],[-3.2,-1.6,1.2,.7],[3.2,-1.6,1.2,.7],[0,-2.4,1.4,.9]].sort((a,b)=>b[1]-a[1]).forEach(v=>tw(...v));
+ if(t<PRE)dome(X,Y-ry*.3,rx*1.3,ry*1.65);
+ // 駐屯の部隊（王都のまわり）
+ const n=cap.gar.length;cap.gar.forEach((q,i)=>{const a=-Math.PI/2+i/Math.max(1,n)*Math.PI*2;const gx=Math.cos(a)*(R+1.2),gy=Math.sin(a)*(R+1.2);unit(sx(gx),sy(gy),q.a,castles[q.c].me,T>=22?castles[q.c]:null)});
+}
+function drawBoard(){const T=cam.T,X=sx(0),Y=sy(0),R=S.capR;const rx=R*T,ry=R*T*K;
+ if(T<7){if(cap.own>=0){txt(`[${AL[cap.own].tag}] ${AL[cap.own].pct.toFixed(1)}%`,X,Y-ry-14,11,'#fff')}else if(t<PRE)txt('開始まで '+hms(PRE-t),X,Y-ry-14,11,'#ffd36b');return}
+ const hot=t-cap.fightT<25&&t>=PRE;
+ // 王都の上の板
+ const by=Y-ry*1.55-T*1.2-26;const bw=Math.min(210,Math.max(150,T*11));
+ if(cap.own>=0||t>=PRE){
+  G.fillStyle='rgba(30,36,52,.82)';rr(X-bw/2,by-20,bw,40,4);G.fill();
+  const own=cap.own;
+  if(own>=0){G.fillStyle=own===ME?'#2f7fd6':'#c4332a';G.beginPath();G.moveTo(X-bw/2+6,by-26);G.lineTo(X-bw/2+36,by-26);G.lineTo(X-bw/2+36,by+16);G.lineTo(X-bw/2+21,by+10);G.lineTo(X-bw/2+6,by+16);G.closePath();G.fill();G.strokeStyle='#f2c64a';G.lineWidth=2;G.stroke();
+   G.fillStyle='#f2c64a';G.beginPath();G.arc(X-bw/2+21,by-8,6,0,7);G.fill();
+   txt(`[${AL[own].tag}]`,X-bw/2+44,by-9,13,'#fff','left');
+   G.fillStyle='#1a1f2c';G.fillRect(X-bw/2+44,by+3,bw-52,11);G.fillStyle='#4fd06a';G.fillRect(X-bw/2+44,by+3,(bw-52)*AL[own].pct/100,11);
+   txt(AL[own].pct.toFixed(2)+'%',X+bw/2-30,by+9,11,'#fff','center',2.5)}
+  else{txt('Lv.7 王都',X,by-8,13,'#fff');txt('占領同盟なし',X,by+9,11,'#dfe4ee')}}
+ else{G.fillStyle='rgba(30,36,52,.82)';rr(X-75,by-14,150,28,4);G.fill();txt(`開始まで ${hms(PRE-t)}`,X,by,13,'#ffd36b')}
+ // 札：Lv・支援・駐屯・戦い
+ const yy=by+40;hex(X-T*2.2,yy,Math.max(9,T*.55),'#d9372a','7');
+ G.fillStyle='#2fb050';G.beginPath();G.arc(X,yy,Math.max(10,T*.62),0,7);G.fill();G.strokeStyle='#fff';G.lineWidth=2;G.stroke();txt('♥',X,yy+1,Math.max(11,T*.62),'#fff','center',0);
+ if(cap.own>=0){txt(`${cap.gar.length}/30`,X+T*2.2+6,yy,12,'#fff','center',3);G.fillStyle='#2fb050';G.beginPath();G.moveTo(X+T*1.2,yy-7);G.lineTo(X+T*1.2+8,yy-4);G.lineTo(X+T*1.2+8,yy+2);G.lineTo(X+T*1.2,yy+7);G.lineTo(X+T*1.2-8,yy+2);G.lineTo(X+T*1.2-8,yy-4);G.fill()}
+ if(hot){const s=Math.max(14,T*.9);G.save();G.translate(X,yy+s*1.4);G.strokeStyle='#d9372a';G.lineWidth=s*.32;G.lineCap='round';G.beginPath();G.moveTo(-s,-s);G.lineTo(s,s);G.moveTo(s,-s);G.lineTo(-s,s);G.stroke();G.strokeStyle='#ff8a74';G.lineWidth=s*.12;G.stroke();G.restore()}
+}
+function rr(x,y,w,h,r){G.beginPath();G.moveTo(x+r,y);G.arcTo(x+w,y,x+w,y+h,r);G.arcTo(x+w,y+h,x,y+h,r);G.arcTo(x,y+h,x,y,r);G.arcTo(x,y,x+w,y,r);G.closePath()}
+function unit(X,Y,a,mine,c,big){const T=cam.T,s=Math.max(5,T*.42)*(big?1.45:1);
+ const ringC=a===ME?'110,225,255':'255,255,255';
+ G.fillStyle=`rgba(${ringC},.16)`;G.beginPath();G.ellipse(X,Y,s*1.75,s*1.75*K,0,0,7);G.fill();
+ G.strokeStyle=`rgba(${ringC},.95)`;G.lineWidth=Math.max(1.5,s*.16);if(!S.lite){G.shadowColor=`rgba(${ringC},.9)`;G.shadowBlur=s*.5}G.stroke();G.shadowBlur=0;
+ if(T<9){G.fillStyle=a===ME?'#4fb4e8':'#e8e8ee';G.beginPath();G.arc(X,Y-s*.25,s*.55,0,7);G.fill();G.strokeStyle='#fff';G.lineWidth=1.2;G.stroke()}
+ else{const cape=a===ME?'#3462b8':'#b8332c',n=big?3:1;
+  for(let i=0;i<n;i++){const x=X+(n>1?(i-1)*s*.75:0),y=Y-(n>1&&i===1?s*.35:0);
+   G.fillStyle='rgba(30,30,50,.25)';G.beginPath();G.ellipse(x,y+s*.05,s*.5,s*.18,0,0,7);G.fill();
+   G.fillStyle=cape;G.beginPath();G.moveTo(x-s*.42,y);G.lineTo(x-s*.3,y-s*.95);G.lineTo(x+s*.3,y-s*.95);G.lineTo(x+s*.42,y);G.closePath();G.fill();
+   G.fillStyle='#c9ccd6';G.fillRect(x-s*.24,y-s*1.05,s*.48,s*.5);
+   G.fillStyle='#e9d2bc';G.beginPath();G.arc(x,y-s*1.2,s*.2,0,7);G.fill();G.fillStyle='#9aa0b0';G.beginPath();G.arc(x,y-s*1.27,s*.22,Math.PI,0);G.fill();
+   G.fillStyle='#8a6a3a';G.beginPath();G.arc(x+s*.32,y-s*.62,s*.34,0,7);G.fill();G.lineWidth=Math.max(1,s*.08);G.strokeStyle='#d8dbe4';G.stroke();G.fillStyle='#d8dbe4';G.beginPath();G.arc(x+s*.32,y-s*.62,s*.09,0,7);G.fill()}}
+ if(c&&T>=12){const fs=Math.max(9,Math.min(11.5,T*.42)),nm=(c.me?'':`[${AL[c.a].tag}]`)+c.nm;const py=Y-s*2.05;
+  const q=fs*1.9;G.fillStyle=a===ME?'#3fb6c9':'#c9a24a';rr(X-q/2,py-q-fs*.9,q,q,3);G.fill();G.save();G.beginPath();rr(X-q/2+2,py-q-fs*.9+2,q-4,q-4,2);G.clip();
+  G.fillStyle='#3a4556';G.fillRect(X-q/2,py-q-fs*.9,q,q);G.fillStyle='#f0d2b8';G.beginPath();G.arc(X,py-q*.62-fs*.9,q*.2,0,7);G.fill();G.fillStyle=a===ME?'#3f7fd8':'#c4332a';G.beginPath();G.ellipse(X,py-fs*.9,q*.34,q*.24,0,Math.PI,0);G.fill();G.restore();
+  G.font=`800 ${fs}px "M PLUS Rounded 1c",sans-serif`;const tw=G.measureText(nm).width;G.fillStyle='rgba(28,32,46,.72)';rr(X-tw/2-5,py-fs*.75,tw+10,fs*1.5,4);G.fill();
+  G.textAlign='center';G.textBaseline='middle';G.fillStyle=c.me?'#9dfc8a':a===ME?'#9fe3ff':'#fff';G.fillText(nm,X,py)}}
+function drawMarches(){const T=cam.T;const groups=new Map();
+ for(const q of squads){if(q.st!=='march'&&q.st!=='ret'&&q.st!=='join')continue;const k=q.grp?q.grp.id:'s'+q.id;if(groups.has(k))continue;groups.set(k,q);
+  const [x,y]=posOf(q);const X=sx(x),Y=sy(y),EX=sx(q.rt.x1),EY=sy(q.rt.y1);
+  const mine=castles[q.c].me||(q.grp&&q.grp.mem.some(m=>castles[m.c].me));
+  if(Math.max(X,EX)<-20||Math.min(X,EX)>W+20||Math.max(Y,EY)<-20||Math.min(Y,EY)>H+20)continue;
+  G.lineCap='round';G.setLineDash([.1,Math.max(6,T*.45)]);G.lineDashOffset=-(performance.now()/40)%Math.max(6,T*.45);G.lineWidth=mine?3.6:2.8;G.strokeStyle=mine?'rgba(200,245,80,.95)':q.st==='ret'?'rgba(255,255,255,.4)':'rgba(255,255,255,.8)';
+  G.beginPath();G.moveTo(X,Y);G.lineTo(EX,EY);G.stroke();G.setLineDash([]);G.lineCap='butt';
+  unit(X,Y,q.a,mine,(mine||q.grp||q.a===ME||T>=20)?(q.grp&&q.grp.lead?castles[q.grp.lead.c]:castles[q.c]):null,!!q.grp)}}
+// 軽量化モード：光と演出を省く
+function drawFx(){const now=performance.now();fx=fx.filter(f=>now-f.t0<1200);if(S.lite)return;for(const f of fx){const X=sx(f.x),Y=sy(f.y),k=(now-f.t0)/1200;
+ if(f.k==='hit'){G.strokeStyle=`rgba(255,220,120,${1-k})`;G.lineWidth=3;G.beginPath();G.ellipse(X,Y-cam.T*2,cam.T*(2+k*4),cam.T*(2+k*4)*K,0,0,7);G.stroke()}
+ else{G.fillStyle=`rgba(140,220,255,${.7*(1-k)})`;G.beginPath();G.ellipse(X,Y,cam.T*(1+k*2.5),cam.T*(1+k*2.5)*K,0,0,7);G.fill()}}}
+function render(){if(!W)return;drawGround();
+ const objs=[];castles.forEach(c=>objs.push([sy(c.y),()=>drawCastle(c)]));ruins.forEach(r=>objs.push([sy(r.y),()=>drawRuin(r)]));bals.forEach((b,i)=>objs.push([sy(b.y),()=>drawBal(b,i)]));objs.push([sy(0),drawCap]);cities.forEach((c,i)=>objs.push([sy(c.y),()=>drawCity(c,i)]));
+ cities.forEach(c=>c.gar.forEach((q,j)=>objs.push([sy(c.y)+1,()=>{const a=j/Math.max(1,c.gar.length)*Math.PI*2;unit(sx(c.x+Math.cos(a)*3.6),sy(c.y+Math.sin(a)*3.6),q.a,castles[q.c].me,null)}])));
+ bals.forEach((b,i)=>b.gar.forEach((q,j)=>objs.push([sy(b.y)+1,()=>{const a=j/Math.max(1,b.gar.length)*Math.PI*2;unit(sx(b.x+Math.cos(a)*2.3),sy(b.y+Math.sin(a)*2.3),q.a,castles[q.c].me,null)}])));
+ NAMES=[];objs.sort((a,b)=>a[0]-b[0]).forEach(o=>o[1]());
+ // 名前は城の絵の上に重ねて描く（下の城の絵に隠れないように）
+ NAMES.forEach(drawPlate);
+ drawRP();drawMarches();drawBoard();drawFx();
+ if(relo.on){const X=sx(relo.x),Y=sy(relo.y),T=cam.T;G.fillStyle=relo.ok?'rgba(80,220,120,.45)':'rgba(230,70,60,.45)';G.strokeStyle=relo.ok?'#7dfc96':'#ff8a74';G.lineWidth=2;G.beginPath();G.moveTo(X,Y-T*1.6*K);G.lineTo(X+T*1.6,Y);G.lineTo(X,Y+T*1.6*K);G.lineTo(X-T*1.6,Y);G.closePath();G.fill();G.stroke()}
+ if(sel&&sel.k){const p=selXY();if(p){G.strokeStyle='rgba(255,255,255,.9)';G.lineWidth=2;G.setLineDash([6,5]);G.beginPath();const rr0=sel.k==='cap'?S.capR+.8:sel.k==='city'?3.4:2;G.ellipse(sx(p[0]),sy(p[1]),cam.T*rr0,cam.T*rr0*K,0,0,7);G.stroke();G.setLineDash([])}}}
+
+/* ================= 画面の部品 ================= */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function say(cls,s){chatL.push([cls,s]);if(chatL.length>60)chatL.shift();drawChat();if(ordOpen)updOlog()}
+let chatDirty=false;
+function drawChat(force){if(!force&&uiFrozen()){chatDirty=true;return}chatDirty=false;const el=$('#chat');el.innerHTML=`<span class="ot">${S.role==='cmd'?`作戦：${ORD[ord.main]}${ord.frost?'＋フロスト守備':''}`:'チャット'} ▲</span>`+chatL.slice(-2).map(chatLine).join('')}
+const stripQ=[];
+function strip(s){if(uiFrozen()){if(!stripQ.includes(s))stripQ.push(s);return}const box=$('#strip');if([...box.children].some(x=>x.textContent===s))return;while(box.children.length>=2)box.firstChild.remove();const d=document.createElement('div');d.textContent=s;box.appendChild(d);setTimeout(()=>d.remove(),2600)}
+const FACE=(c1,c2)=>`<svg viewBox="0 0 40 40"><rect width="40" height="40" fill="${c1}"/><circle cx="20" cy="17" r="9" fill="#f0d2b8"/><path d="M8 40 Q8 27 20 27 Q32 27 32 40Z" fill="${c2}"/><path d="M11 15 Q20 2 29 15 L29 11 Q20 0 11 11Z" fill="#6b4f3a"/><circle cx="17" cy="17" r="1.3" fill="#222"/><circle cx="23" cy="17" r="1.3" fill="#222"/></svg>`;
+const ICON={ff:'<svg viewBox="0 0 20 20"><path d="M3 4 L10 10 L3 16Z M10 4 L17 10 L10 16Z" fill="#fff"/></svg>',back:'<svg viewBox="0 0 20 20"><path d="M8 4 L3 9 L8 14 M3 9 H12 Q17 9 17 14 V16" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ eye:'<svg viewBox="0 0 20 20"><path d="M2 10 Q10 2 18 10 Q10 18 2 10Z" fill="#fff"/><circle cx="10" cy="10" r="3" fill="#2a98ba"/></svg>',
+ sword:'<svg viewBox="0 0 28 28"><path d="M5 23 L19 9 L23 5 L22 9 L8 23Z" fill="#fff"/><path d="M5 18 L10 23" stroke="#fff" stroke-width="3"/><path d="M23 23 L9 9 L5 5 L6 9 L20 23Z" fill="#fff" opacity=".9"/><path d="M23 18 L18 23" stroke="#fff" stroke-width="3"/></svg>',
+ flag:'<svg viewBox="0 0 28 28"><path d="M7 4 V25" stroke="#fff" stroke-width="2.6"/><path d="M8 5 H22 L18 10 L22 15 H8Z" fill="#fff"/></svg>',
+ hood:'<svg viewBox="0 0 28 28"><path d="M14 3 Q24 6 24 17 L24 25 H4 L4 17 Q4 6 14 3Z" fill="#fff"/><path d="M9 15 Q14 11 19 15 L19 21 H9Z" fill="#d9372a"/></svg>',
+ shield:'<svg viewBox="0 0 28 28"><path d="M14 3 L24 7 V14 C24 20 14 25 14 25 C14 25 4 20 4 14 V7Z" fill="#fff"/></svg>',
+ rpflag:'<svg viewBox="0 0 30 30"><path d="M6 6 Q15 3.5 24 6 L23.4 17 Q21 23 15 27.5 Q9 23 6.6 17Z" fill="#8a5ad6" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><rect x="4.5" y="4" width="21" height="3" rx="1.5" fill="#b48cf5" stroke="#fff" stroke-width="1.2"/><path d="M10 18 V11.5 L12.6 14 L15 10.5 L17.4 14 L20 11.5 V18Z M10 19.3 H20 V20.8 H10Z" fill="#4a1f8e"/></svg>',
+ tp:'<svg viewBox="0 0 30 30"><path d="M5 22 L15 5 L25 22Z" fill="#7a5fd0" stroke="#fff" stroke-width="2"/><circle cx="15" cy="16" r="4" fill="#fff"/></svg>'};
+function stLabel(q){return q.st==='march'?((q.tg?.k==='cap'&&cap.own===q.a)||(q.tg?.k==='city'&&cities[q.tg.i].own===q.a)||(q.tg?.k==='castle'&&castles[q.tg.id].a===q.a)?'増援':q.grp?'集結攻撃':'出撃'):q.st==='ret'?'帰還中':q.st==='gar'?'増援中':q.st==='wait'?'集結中':q.st==='join'?'集結に参加':''}
+function tgLabel(q){if(!q.tg)return castles[q.c].me?'自分の城':'';const tg=q.tg;if(tg.k==='cap')return q.st==='gar'?'Lv.7 王都':`X:${CAPXY.x} Y:${CAPXY.y}`;if(tg.k==='bal')return bals[tg.i].n;if(tg.k==='city'){const ct=cities[tg.i];return q.st==='gar'?`Lv.${ct.lv} ${ct.n}`:`X:${CAPXY.x+ct.x} Y:${CAPXY.y+ct.y}`}const c=castles[tg.id];return q.st==='gar'?`${c.nm}の城`:`X:${CAPXY.x+c.x} Y:${CAPXY.y+c.y}`}
+let statOpen=true,wasFight=false,contestUntil=0;
+// 家のボタンの「n km」：画面の真ん中から自分の城まで（1マス＝1km。録画で約14マスが「13 km」「15 km」）
+function homeKm(){const m=me();if(!m)return;const e=$('#homeKm');if(e)e.textContent=Math.round(Math.hypot(cam.x-m.x,cam.y-m.y))+' km'}
+function ui(){
+ const mq=squads.filter(q=>castles[q.c].me);const out=mq.filter(q=>q.st!=='home');
+ let h=`<button class="ph o" id="phT"><span>${statOpen?'▼':'◀'}部隊状況</span><span class="n">${out.length}/${mq.length}</span></button>`;
+ if(statOpen)out.forEach(q=>{let f=0,lab='',cls='';
+  if(q.st==='march'||q.st==='ret'||q.st==='join'){f=(t+acc-q.t0)/(q.t1-q.t0);lab=hms(q.t1-t-acc)}
+  else if(q.st==='wait'&&q.rally){f=1-(q.rally.launch-t)/q.rally.wait;lab=hms(q.rally.launch-t);cls='w'}
+  else if(q.st==='gar'){f=q.h;lab=`兵 ${Math.round(q.h*100)}%`;cls=q.h<.35?'r':''}
+  const btn=q.st==='gar'?ICON.back:q.st==='wait'?ICON.eye:ICON.ff;
+  h+=`<div class="row"><span class="face">${FACE('#3a4556',q.no===1?'#7a4fd0':q.no===2?'#3f7fd8':'#2f9d4c')}</span><span class="tx o">${stLabel(q)} <span class="n">${tgLabel(q)}</span><small>第${q.no}部隊 ${fmtM(q.p*q.h)}</small><span class="tbar"><i class="${cls}" style="width:${Math.max(0,Math.min(1,f))*100}%"></i><span class="n">${lab}</span></span></span><button class="hexb" data-sq="${q.id}" aria-label="${q.st==='gar'?'撤退':q.st==='wait'?'集結情報':'加速'}">${btn}</button></div>`});
+ $('#stat').innerHTML=h;
+ $('#ap').textContent=ap;
+ $('#capClock').textContent=t<PRE?hms(PRE-t):hms(PRE+DUR-t);
+ const fighting=t>=PRE&&t-cap.fightT<25;if(fighting&&!wasFight)contestUntil=performance.now()+6000;wasFight=fighting;
+ const cOpen=fighting&&performance.now()<contestUntil;$('#contest').hidden=!cOpen;$('#contestTab').hidden=!fighting||cOpen;
+ const myR=rallies.some(r=>r.a===ME);$('#bRally').hidden=!myR;$('#allyDot').hidden=!myR;
+ const m=me();const inc=squads.filter(q=>q.st==='march'&&q.tg?.k==='castle'&&m&&q.tg.id===m.id&&Math.abs(q.rt.x1-m.x)<=1&&Math.abs(q.rt.y1-m.y)<=1);
+ $('#alarmBox').hidden=!inc.length;$('#vign').hidden=!inc.length;if(inc.length)$('#alarmT').textContent=hms(Math.min(...inc.map(q=>q.t1-t)));
+ $('#apfill').style.width=Math.min(100,ap)+'%';homeKm();
+ $('#bLite').classList.toggle('off',!S.lite);
+ const fb=[];if(m&&fever(m))fb.push(`<span class="bf r" title="戦意高揚">⚔ ${hms(m.feverUntil-t)}</span>`);if(m&&shielded(m))fb.push(`<span class="bf b" title="バリア">◆ ${hms(m.shieldUntil-t)}</span>`);
+ cities.forEach(c=>{if(c.own===ME&&c.war&&t<c.war.until)fb.push(`<span class="bf r" title="${c.n}に宣戦されている（耐久）">⚠${c.n.slice(0,4)} ${Math.max(0,Math.round(c.dur/S.cityDur*100))}%</span>`)});
+ if(!eligible(ME))fb.push('<span class="bf r" title="王都の攻撃資格なし">王都 資格なし</span>');
+ if(ordOpen&&S.role==='cmd'){const e=$('#ost');if(e)e.innerHTML=ordStat()}
+ $('#buffs').innerHTML=fb.join('');document.querySelectorAll('#spdBar [data-sp]').forEach(b=>{const v=b.dataset.sp;const on=v==='p'?paused:(!paused&&+v===S.speed);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+ if(sortie)updSortie();
+}
+$('#stat').addEventListener('click',e=>{if(e.target.closest('#phT')){statOpen=!statOpen;ui();return}
+ const b=e.target.closest('[data-sq]');if(!b)return;const q=squads[+b.dataset.sq];
+ if(q.st==='gar'){const o=q.tg;removeGar(q);goHome(q,tgtXY(o));strip('部隊が撤退しました')}
+ else if(q.st==='wait'){openAlly('rally')}
+ else if(q.st==='march'||q.st==='ret'||q.st==='join')accel(q);
+ ui()});
+
+function accel(q){if(!(q.st==='march'||q.st==='ret'||q.st==='join'))return;const p=posOf(q);if(inZone(p[0],p[1])||inZone(q.rt.x1,q.rt.y1)){strip('王都禁域では行軍加速を使えません');return}
+ if(items.sp<=0){strip('行軍加速がありません');return}items.sp--;const rem=q.t1-t;q.t0-=rem*.5*(q.t1-q.t0)/Math.max(1,rem);q.t1=t+rem*.5;strip('行軍加速を使いました（残り時間 −50%）');ui()}
+/* ---- タップしたときのカード ---- */
+let sel=null;const relo={on:false};
+function selXY(){if(!sel)return null;if(sel.k==='cap')return [0,0];if(sel.k==='bal')return [bals[sel.i].x,bals[sel.i].y];if(sel.k==='city')return [cities[sel.i].x,cities[sel.i].y];if(sel.k==='castle')return [castles[sel.id].x,castles[sel.id].y];if(sel.k==='ruin')return [sel.r.x,sel.r.y];if(sel.k==='rp')return rp?rpMark():[0,0];if(sel.k==='sq')return posOf(squads[sel.id]);return null}
+function closeCard(){sel=null;$('#ring').hidden=true;$('#ring').innerHTML=''}
+function rb(cls,act,icon,lab){return `<button class="rb ${cls}" data-act="${act}" aria-label="${lab}">${icon}</button>`}
+function openCard(s){sel=s;relo.on=false;$('#relo').hidden=true;const p=selXY();const X=sx(p[0]),Y=sy(p[1]);let hd='',bd='',btn='';
+ const sh=`<span class="sh"><i>${ICON.shield.replace('#fff','#fff')}</i></span>`;
+ if(s.k==='cap'){
+  const ownT=cap.own>=0?`[${AL[cap.own].tag}]`:'なし';
+  hd=`<span class="i">i</span>#133 Lv.7 王都<span class="sh"><i>${ICON.shield}</i></span>`;
+  bd=`<div class="bd"><div class="kv"><span>状態</span><span>${t<PRE?'保護中':t-cap.fightT<25?'争奪中':'占領中'}</span></div><div class="kv"><span>占領同盟</span><span>${esc(ownT)}</span></div><div class="kv"><span>lst1 の攻撃資格</span><span>${eligible(ME)?'あり':'なし'}</span></div><div class="kv"><span>駐屯部隊</span><span class="n">${cap.own>=0?cap.gar.length:cap.npc.filter(d=>d.h>.02).length}/30</span></div>
+   <div class="pcts">${AL.map(a=>`<div class="pc"><span>${a.tag}</span><span class="bar"><i style="width:${a.pct}%;background:${a.i===ME?'#3f86e6':'#d9637f'}"></i></span><span>${a.pct.toFixed(2)}%</span></div>`).join('')}</div></div>`;
+  if(t>=PRE&&eligible(ME)){if(cap.own===ME)btn=rb('g','reinf',ICON.shield,'増援')+rb('r','rally',ICON.flag,'集結');
+   else if(cap.own<0||hostile(ME,cap.own))btn=rb('r','atk',ICON.sword,'攻撃')+rb('r','rally',ICON.flag,'集結')+rb('r','scout',ICON.hood,'偵察');
+   else if(S.dip==='pactL'&&cap.own===1&&!cap.gar.length)btn=rb('b','atk',ICON.shield,'入る')}
+  btn+=rb('p','rpset',ICON.rpflag,'集結地点');
+ }else if(s.k==='bal'){const b=bals[s.i];
+  hd=`<span class="i">i</span>${b.n}<span class="sh"><i>${ICON.shield}</i></span>`;
+  if(S.mode!=='duel'){bd=`<div class="gray">「王国侵入」がまもなく開始</div><div class="note">侵入者に対抗するために造られた弩砲。この強力な兵器を、敵に明け渡すわけにはいきません！<br>王国同士の熾烈な戦いがまもなく始まります！力を合わせて敵に立ち向かいましょう！</div>`}
+  else{bd=`<div class="bd"><div class="kv"><span>占領同盟</span><span>${b.own>=0?'['+AL[b.own].tag+']':'なし'}</span></div><div class="kv"><span>駐屯部隊</span><span class="n">${b.own>=0?b.gar.length:b.npc.filter(d=>d.h>.02).length}/20</span></div></div>`;
+   if(t>=PRE&&eligible(ME)){if(b.own===ME)btn=rb('g','reinf',ICON.shield,'増援');else if(b.own<0||hostile(ME,b.own))btn=rb('r','atk',ICON.sword,'攻撃')+rb('r','rally',ICON.flag,'集結')}}
+ }else if(s.k==='rp'){
+  hd=`<span class="i">i</span>同盟集結地点`;
+  bd=`<div class="bd"><div class="kv"><span>同盟</span><span>[lst1]</span></div><div class="kv"><span>${rp.k==='tile'?'座標':'場所'}</span><span class="n">${rp.k==='cap'?'Lv.7 王都':rp.k==='city'?esc(cities[rp.i].n):`X:${CAPXY.x+rp.x} Y:${CAPXY.y+rp.y}`}</span></div><div class="kv"><span>同盟移転</span><span class="n">${items.al}</span></div></div>`;
+  btn=rb('b','rpgo',ICON.tp,'移転')+rb('r','rpdel',ICON.rpflag,'解除');
+ }else if(s.k==='ruin'){const r=s.r;
+  hd=`<span class="i">i</span>廃墟`;
+  bd=`<div class="bd"><div class="kv"><span>元の城</span><span>[${esc(AL[r.a].tag)}]${esc(r.nm)}</span></div><div class="kv"><span>消えるまで</span><span class="n">${hms(r.until-t)}</span></div></div>`;
+ }else if(s.k==='city'){const c=cities[s.i];const war=c.war&&t<c.war.until;
+  hd=`<span class="i">i</span>Lv.${c.lv} ${esc(c.n)}${c.prot>t?`<span class="sh"><i>${ICON.shield}</i></span>`:''}`;
+  bd=`<div class="bd"><div class="kv"><span>持ち主</span><span>${c.own>=0?'['+esc(AL[c.own].tag)+']':'なし'}</span></div><div class="kv"><span>耐久</span><span class="n">${Math.max(0,Math.round(c.dur)).toLocaleString()}/${S.cityDur.toLocaleString()}</span></div><div class="kv"><span>駐屯部隊</span><span class="n">${c.gar.length}/${S.cityGar}</span></div><div class="kv"><span>宣戦</span><span>${war?'['+esc(AL[c.war.a].tag)+'] 残り '+hms(c.war.until-t):'なし'}</span></div>${c.prot>t?`<div class="kv"><span>保護</span><span class="n">${hms(c.prot-t)}</span></div>`:''}<div class="kv"><span>王都の隣</span><span>${c.lv===6?'はい':'いいえ'}</span></div></div>`;
+  if(c.own===ME)btn=rb('g','reinf',ICON.shield,'増援')+rb('p','rpset',ICON.rpflag,'集結地点');
+  else if(war&&c.war.a===ME&&t>=c.prot)btn=rb('r','atk',ICON.sword,'攻撃')+rb('r','rally',ICON.flag,'集結')+rb('r','scout',ICON.hood,'偵察');
+  else bd+=`<div class="gray">${war?'ほかの同盟が宣戦中':c.prot>t?'保護中':'宣戦していません'}</div>`;
+ }else if(s.k==='sq'){const q=squads[s.id];
+  hd=`<span class="face" style="width:34px;height:34px">${FACE('#3a4556',q.no===1?'#7a4fd0':q.no===2?'#3f7fd8':'#2f9d4c')}</span>第${q.no}部隊 ${stLabel(q)}`;
+  bd=`<div class="bd"><div class="kv"><span>目標</span><span class="n">${esc(tgLabel(q)||'自分の城')}</span></div><div class="kv"><span>残り時間</span><span class="n">${hms(q.t1-t)}</span></div><div class="kv"><span>兵</span><span class="n">${Math.round(q.max*q.h).toLocaleString()}/${q.max.toLocaleString()}</span></div></div>`;
+  btn=rb('b','speed',ICON.ff,'加速')+((q.st==='march'||q.st==='join')&&!q.grp?rb('b','recall',ICON.back,'撤収'):'');
+ }else{const c=castles[s.id];
+  hd=`<span class="ava" style="width:40px;height:40px;border-radius:6px;overflow:hidden;border:2px solid #9aa3b5;flex:none">${FACE('#8a93a8',c.a===ME?'#3f7fd8':'#c4332a')}</span><span><span style="font-size:12px;color:#5d6577">#${c.rank}</span> [${esc(AL[c.a].tag)}]${esc(c.nm)}</span>`;
+  bd=`<div class="bd"><div class="kv"><span>1軍パワー</span><span class="n">${c.p.toFixed(1)}M</span></div><div class="kv"><span>城Lv</span><span class="n">${c.lv}</span></div><div class="kv"><span>同盟</span><span>[${esc(AL[c.a].tag)}]</span></div><div class="kv"><span>座標</span><span class="n">X:${CAPXY.x+c.x} Y:${CAPXY.y+c.y}</span></div>${c.me||c.dur<S.durMax?`<div class="kv"><span>耐久</span><span class="n">${Math.max(0,Math.round(c.dur)).toLocaleString()}/${S.durMax.toLocaleString()}${c.burnT>t?' 炎上中':''}</span></div>`:''}${shielded(c)?`<div class="kv"><span>バリア</span><span class="n">${c.me?hms(c.shieldUntil-t):'展開中'}</span></div>`:''}${c.me&&fever(c)?`<div class="kv"><span>戦意高揚</span><span class="n">${hms(c.feverUntil-t)}</span></div>`:''}</div>${c.me?'':'<div class="like">いいね <i>♥</i></div>'}`;
+  if(c.gar.length)bd+=`<div class="gray">援軍 ${c.gar.length}/${S.castleGar}${c.gar.some(q=>castles[q.c].me)?'（たこねこ）':''}</div>`;
+  if(c.me)btn=rb('b','shield',ICON.shield,'バリア');
+  else if(c.a===ME)btn=rb('g','reinf',ICON.shield,'増援');
+  else if(hostileK(ME,c.a)&&t>=0){if(!shielded(c))btn=rb('r','atk',ICON.sword,'攻撃')+rb('r','rally',ICON.flag,'集結')+rb('r','scout',ICON.hood,'偵察');}else if(c.a!==ME)bd+=`<div class="gray">条約</div>`}
+ const cw=252;let cx=Math.max(6,Math.min(W-cw-6,X-cw/2));let cy=Y-cam.T*(s.k==='cap'?S.capR*K+4:s.k==='city'?4.3:2.4)-10;
+ const ring=$('#ring');ring.hidden=false;ring.style.left='0';ring.style.top='0';
+ ring.innerHTML=`<div class="card" id="card" style="left:${cx}px;top:0">${`<div class="hd">${hd}</div>`}${bd}</div><div class="btns" id="btns" style="left:0;top:0">${btn}</div>`;
+ const card=$('#card');const chh=card.offsetHeight;let top=cy-chh;if(top<70)top=Math.min(H-chh-150,Y+cam.T*2.5);card.style.top=Math.max(6,top)+'px';
+ const bt=$('#btns');bt.style.left=Math.max(6,Math.min(W-bt.offsetWidth-6,X-bt.offsetWidth/2))+'px';bt.style.top=Math.min(H-140,Math.max(top+chh+10,Y+cam.T*1.8))+'px';
+ render()}
+$('#ring').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act;const s=sel;
+ const tg=s.k==='cap'?{k:'cap'}:s.k==='bal'?{k:'bal',i:s.i}:s.k==='city'?{k:'city',i:s.i}:{k:'castle',id:s.id};
+ if(act==='rpgo'){closeCard();const m=me();if(squads.some(q=>castles[q.c].me&&q.st!=='home')){strip('部隊が外に出ているため移転できません');return}
+  if(items.al<=0){strip('同盟移転がありません');return}if(Math.hypot(m.x-rp.x,m.y-rp.y)<=(rp.k==='cap'?S.inner*1.42:rp.k==='city'?4:0)+5){strip('すでに集結地点にいます');return}
+  if(!rpMove(m,1)){strip('集結地点のまわりに空きがありません');return}items.al--;strip(inZone(m.x,m.y)?'集結地点へ移転しました（王都禁域）':'集結地点へ移転しました');cam.x=m.x;cam.y=m.y;render();ui();return}
+ if(act==='rpset'){closeCard();if(s.k==='cap')setRP(0,0,'cap');else{const c=cities[s.i];setRP(c.x,c.y,'city',s.i)}return}
+ if(act==='rpdel'){closeCard();rp=null;pend=pend.filter(p=>p.k!=='rp');strip('集結地点を解除しました');render();return}
+ if(act==='scout'){const [x,y]=tgtXY(tg);const m=me();const T=route(m.x,m.y,x,y).T;strip(`偵察を出しました（${hms(T)}後に報告）`);scoutUntil={t:t+T,until:t+T+1800,tg:JSON.stringify(tg)};if(tg.k==='castle')feverOn(m);closeCard();return}
+ if(act==='shield'){const m=me();closeCard();
+  if(inZone(m.x,m.y)){strip('王都禁域ではバリアを使えません');return}
+  if(fever(m)){strip(`戦意高揚中はバリアを展開できません（あと ${hms(m.feverUntil-t)}）`);return}
+  if(shielded(m)){strip('バリアはもう展開しています');return}
+  if(items.sh<=0){strip('バリアがありません');return}items.sh--;m.shieldUntil=t+S.shieldS;strip('4時間バリアを使いました');render();ui();return}
+ if(act==='speed'){const q=squads[s.id];closeCard();accel(q);return}
+ if(act==='recall'){const q=squads[s.id];closeCard();if(q.st==='join')leaveRally(q);if(q.st==='march'||q.st==='join'){goHome(q);strip('部隊を撤収しました')}ui();return}
+ closeCard();openSortie(tg,act)});
+/* ---- 出撃 ---- */
+let sortie=null;
+function defenders(tg){if(tg.k==='cap')return cap.own<0?cap.npc:cap.gar;if(tg.k==='city'){const c=cities[tg.i];return c.own===ME?c.gar:[...c.gar,{p:S.cityNpc,h:1}]}if(tg.k==='bal'){const b=bals[tg.i];return b.own<0?b.npc:b.gar}{const c=castles[tg.id];return [...squads.filter(q=>q.c===tg.id&&q.st==='home'&&wallOn(c,q)),...c.gar]}}
+// 出せる部隊：城にいる部隊。攻撃・増援なら、攻撃の帰り道の部隊もその場から出し直せる（兵は減ったまま）【確認：ペッコ「同盟奇襲」1:48〜2:09・4:16〜4:39、HQ「目標を変えるなら一度城に戻す。戻さないと時間と兵を失う」】
+function canGo(q,act){return q.st==='home'||(act!=='rally'&&act!=='join'&&q.st==='ret'&&q.h>0.02)}
+function openSortie(tg,act){const mq=squads.filter(q=>castles[q.c].me);const free=mq.filter(q=>canGo(q,act));
+ const pick=free.sort((a,b)=>(b.st==='home')-(a.st==='home')||b.p*b.h-a.p*a.h)[0]||mq.find(q=>q.st==='march');
+ if(!pick){strip('出せる部隊がありません');return}
+ sortie={tg,act,q:pick,wait:S.rallyWait};document.body.classList.add('sortie');drawSortie()}
+function sortieFrom(q){return q.st==='ret'?posOf(q):[castles[q.c].x,castles[q.c].y]}
+function sortieKey(){const s=sortie;return s?s.q.id+':'+s.q.st+':'+squads.filter(x=>castles[x.c].me).map(x=>x.st).join(','):''}
+function updSortie(){const s=sortie;if(!s)return;if(s.key!==sortieKey()){drawSortie();return}const b=$('#goB');if(!b)return;const q=s.q;
+ if(q.st==='march'){b.querySelector('small').textContent=hms(q.t1-t);return}
+ if(s.act!=='rally'&&s.act!=='join'){const [x,y]=tgtXY(s.tg);const f=sortieFrom(q);b.querySelector('small').textContent=hms(cardT(f[0],f[1],x,y))}}
+function drawSortie(){const s=sortie;if(!s)return;const q=s.q;const m=me();const [x,y]=tgtXY(s.tg);const f=sortieFrom(q);
+ // カードの時間は禁域で遅くなる分を含まない（本物でも 27秒と出て 1分28秒かかった）【単一：オシム NwshCeq978A】
+ const lc=s.act==='join'&&s.r?castles[s.r.lead.c]:null;
+ const T=s.act==='rally'?s.wait:lc?cardT(f[0],f[1],lc.x,lc.y):q.st==='march'?q.t1-t:cardT(f[0],f[1],x,y);s.key=sortieKey();
+ const mode=q.st==='home'?'go':q.st==='ret'&&s.act!=='rally'&&s.act!=='join'?'re':q.st==='march'&&s.act!=='rally'&&s.act!=='join'?'cd':'no';
+ const pa=q.p*q.h;const D=defenders(s.tg).filter(d=>d.h>.02).sort((a,b)=>b.p*b.h-a.p*a.h);const pd=D.length?D[0].p*D[0].h:0;
+ const known=scoutUntil&&scoutUntil.tg===JSON.stringify(s.tg)&&t>=scoutUntil.t&&t<=scoutUntil.until;
+ const r=pd>0?pa/pd:9;let v=['互角でしょう','','!'];if(s.act!=='reinf'){if(r>=1.5)v=['圧勝でしょう','w','✓'];else if(r>=1.1)v=['有利でしょう','w','✓'];else if(r<0.6)v=['惨敗でしょう','l','!'];else if(r<0.9)v=['不利でしょう','l','!']}
+ const cost=s.act==='reinf'||s.act==='join'?0:s.tg.k==='castle'?5:10;
+ const shares=[.17,.18,.2,.21,.24];const tot=Math.round(q.max*q.h);
+ const heroes=shares.map((f,i)=>`<div class="hero"><div class="pf">${FACE(['#8a5a2c','#5a6f8a','#6a4a8a','#4a7a5a','#8a4a4a'][i],['#c4332a','#3f7fd8','#7a4fd0','#2f9d4c','#e0951a'][i])}<span class="lv">Lv.${[61,58,55,52,50][i]}</span></div><span class="cp n">${Math.round(tot*f)}</span></div>`).join('');
+ $('#spop').hidden=false;$('#spop').style.bottom='180px';
+ $('#spop').innerHTML=`<div class="heroes">${heroes}</div><div class="tsol">${s.act==='rally'||s.act==='join'?'兵士数':'同行兵士数'}</div><div class="tsrow"><svg class="hm" viewBox="0 0 34 30"><path d="M5 20 Q5 4 17 4 Q29 4 29 20 L29 26 H5Z" fill="#8a93a8" stroke="#fff" stroke-width="2"/><rect x="9" y="14" width="16" height="4" fill="#3a4556"/></svg><div class="bar2"><i style="width:${q.h*100}%"></i><span class="n">${tot.toLocaleString()}/${q.max.toLocaleString()}</span></div><span class="inf">i</span></div>
+ ${s.act==='reinf'?'':`<div class="vs"><span class="n">⚔ ${fmtM(pa)}</span><span class="c">V<b>S</b></span><span class="n">⚔ ${known?fmtM(pd):'不明'}</span></div><div class="verdict ${v[1]}"><span>${v[2]}</span>${v[0]}</div>`}
+ <div class="gorow"><button class="go${mode==='cd'||mode==='no'?' dis':''}" id="goB">${mode==='re'?'再出撃':mode==='cd'?'攻撃中':mode==='no'?'出撃中':s.act==='rally'?'集結':'出撃'}<small class="n">${hms(T)}</small></button>${s.act==='rally'?'':`<span class="flagb" aria-hidden="true">${ICON.flag.replace(/#fff/g,'#8a5a00')}</span>`}</div>`;
+ const mq=squads.filter(x=>castles[x.c].me);
+ $('#tray').hidden=false;$('#tray').innerHTML=`<div class="trayin"><div class="slots">${mq.map(x=>`<button class="slot ${x===q?'sel':''} ${x.st!=='home'?'out':''}" data-slot="${x.id}" ${x.st==='home'||x.st==='ret'||x.st==='march'?'':'disabled'}>${FACE('#3a4556',x.no===1?'#7a4fd0':x.no===2?'#3f7fd8':'#2f9d4c')}<span class="hb"><i style="height:${x.h*100}%"></i></span><span class="no">${x.no}</span>${x.st!=='home'?`<span class="st">${stLabel(x)}</span>`:''}</button>`).join('')}<button class="xbtn" id="sx">戻る</button></div>
+ <div class="stam"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M9 1 L3 9 H8 L7 15 L13 6 H8Z" fill="#ffd36b"/></svg><div class="bar2"><i style="width:${ap}%"></i><span class="n">${ap}</span></div>${cost?`<span style="color:#ff8a74">-${cost}</span>`:''}</div></div>`;
+ $('#spop').querySelectorAll('[data-wait]').forEach(b=>b.onclick=()=>{sortie.wait=+b.dataset.wait;drawSortie()});$('#goB').onclick=()=>go(cost);$('#sx').onclick=closeSortie;$('#tray').querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>{sortie.q=squads[+b.dataset.slot];drawSortie()})}
+function closeSortie(){sortie=null;$('#spop').hidden=true;$('#tray').hidden=true;document.body.classList.remove('sortie')}
+function go(cost){const s=sortie;if(!s)return;const q=s.q;
+ if(q.st==='march'){strip(`攻撃が終わるまで再出撃できません（あと ${hms(q.t1-t)}）`);return}
+ if(q.st==='ret'&&q.h<=0.02){strip('兵士が残っていないので出撃できません');return}
+ if(!canGo(q,s.act)){strip(s.act==='rally'?'集結は城にいる部隊で始めます':'この部隊は出撃中です');return}
+ if(s.act==='join'){const r=s.r;if(!rallies.includes(r)||r.launch<=t){strip('この集結はもう出発しました');closeSortie();return}if(r.mem.length>=r.max){strip('この集結は満員です');closeSortie();return}
+  if(!joinRally(q,r)){strip('集結の出発に間に合いません');return}strip(`${castles[r.lead.c].nm}によって発令された集結に参加しました`);closeSortie();ui();return}
+ if(ap<cost){strip('行動力が足りません');return}
+ ap-=cost;if(s.act==='rally'){startRally(q,s.tg,s.wait);strip('集結を始めました')}
+ else{const re=q.st==='ret';send(q,s.tg,re?posOf(q):null);if(s.act==='reinf'&&s.tg.k==='cap')strip('同盟員を支援しました');else if(s.act==='reinf'&&s.tg.k==='city')strip(`${cities[s.tg.i].n}に増援を送りました`);else if(re)strip('その場から再出撃しました');
+  if(s.tg.k==='castle'&&castles[s.tg.id].a!==q.a)aiEvade(castles[s.tg.id],q);if(s.act==='reinf'&&s.tg.k==='castle')strip(`${castles[s.tg.id].nm}の城へ援軍を出しました`)}
+ closeSortie();ui()}
+/* ---- 転移 ---- */
+function openRelo(x,y){closeCard();const m=me();relo.on=true;relo.x=x;relo.y=y;relo.ok=canPlace(x,y,m);const el=$('#relo');el.hidden=false;
+ el.style.left=sx(x)+'px';el.style.top=sy(y)+'px';
+ el.innerHTML=`<button class="rgo tpb" id="rgo" aria-label="転移">${ICON.tp}</button><button class="rgo rpb" id="rpb" aria-label="集結地点">${ICON.rpflag}</button><div class="lb tpl">転移</div><div class="lb rpl">集結地点</div><div class="xy n">X:${CAPXY.x+x} Y:${CAPXY.y+y}</div>`;
+ $('#rpb').onclick=()=>{if(inInner(x,y)){strip('ここには設定できません');return}relo.on=false;el.hidden=true;setRP(x,y)};
+ $('#rgo').onclick=()=>{if(!relo.ok){strip('ここには転移できません');return}
+  // ふだんのマップでは、部隊が1つでも外にいると転移できない【確認：ペッコ「同盟奇襲」6:19〜6:27「移転をすることができません」、「キバ軍襲来」3:36〜3:43】
+  if(squads.some(q=>castles[q.c].me&&q.st!=='home')){strip('部隊が外に出ているため移転できません');return}
+  if(items.up<=0){strip('上位移転がありません');return}items.up--;bounceGar(m);occupy(m,false);m.x=x;m.y=y;occupy(m,true);fx.push({x,y,t0:performance.now(),k:'tp'});
+  // 向かってきていた攻撃は元の場所へそのまま進んで空振りする。気づいた相手は途中で撤収することもある【ユーザー】
+  squads.forEach(q=>{if(q.st==='march'&&q.tg?.k==='castle'&&q.tg.id===m.id&&!q.grp&&castles[q.c].on&&rnd()<.6)q.recallAt=t+3+Math.floor(rnd()*12)});
+  let msg='転移しました';if(inZone(x,y)){msg='王都禁域に転移しました（バリアは使えません）';m.shieldUntil=0}
+  relo.on=false;el.hidden=true;strip(msg);render();ui()};render()}
+/* ---- 全面の画面 ---- */
+const BACK='<svg viewBox="0 0 24 24"><path d="M15 4 L7 12 L15 20" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function screen(title,tabs,cur,body,foot){const el=$('#scr');el.hidden=false;el.classList.remove('title','ally');
+ el.innerHTML=`<div class="tt">${title}</div>${tabs?`<div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${k===cur}">${l}</button>`).join('')}</div>`:''}<div class="bdy">${body}</div><div class="ft"><button class="back" id="scrX" aria-label="戻る">${BACK}</button><span>${foot||''}</span></div>`;
+ $('#scrX').onclick=()=>{el.hidden=true;wasPaused!==null&&(paused=wasPaused);wasPaused=null}}
+let wasPaused=null,capTab='rank';
+function openTitle(){const el=$('#scr');wasPaused=null;paused=false;closeCard&&sel&&closeCard();el.hidden=false;el.classList.add('title');
+ el.innerHTML=`<div class="tbox"><div class="t1">王都争奪戦</div><div class="t2">#133 練習盤</div>
+  <button class="mode me" data-role="me"><span class="mi">${FACE('#6b4fa8','#7a4fd0')}</span><span><b>個人モード</b><small>たこねこ</small></span></button>
+  <button class="mode cmd" data-role="cmd"><span class="mi">${ICON.rpflag}</span><span><b>指揮官モード</b><small>lst1</small></span></button></div>`;
+ el.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{S.role=b.dataset.role;saveS();build();el.hidden=true;el.classList.remove('title');drawChat(true);ui();render()})}
+const MODEJ={rush:'突撃',siege:'攻城',stop:'阻止',hold:'駐屯',turtle:'籠城',wait:'様子見'};
+function openCap(tab){capTab=tab||capTab;if(wasPaused===null)wasPaused=paused;
+ if(capTab==='rule')capTab='rank';const tabs=[['rank','占領率'],['cfg','設定']];let b='';
+ if(capTab==='rank'){b=`<div class="box"><h3>王都争奪戦 ${t<PRE?'開始まで '+hms(PRE-t):'残り '+hms(PRE+DUR-t)}</h3><div class="smallnote">${clockStr(t)}・王都 ${cap.own>=0?'['+AL[cap.own].tag+'] '+cap.gar.length+'/30':'占領同盟なし'}</div>
+  ${AL.map((a,i)=>`<div class="rk"><b>${i+1}</b><div><div>[${a.tag}]${a.i===ME?' <span class="tag k">自分の同盟</span>':''}${eligible(a.i)?'':' <span class="tag">攻撃資格なし</span>'}</div><div class="bar"><i style="width:${a.pct}%;background:${a.i===ME?'#3f86e6':'#d9637f'}"></i></div><div class="smallnote">占領 ${hms(a.holdS)}${a.mode&&MODEJ[a.mode]?'・'+MODEJ[a.mode]:''}</div></div><b class="n">${a.pct.toFixed(2)}%</b></div>`).join('')}</div>
+  <div class="box"><h3>速さ</h3><div class="sp">${[1,5,20,60].map(v=>`<button data-spd="${v}" aria-pressed="${S.speed===v}">×${v}</button>`).join('')}</div><div class="grid2" style="margin-top:8px"><button class="bigb ${wasPaused?'b':'y'}" id="pz">${wasPaused?'再開':'一時停止'}</button><button class="bigb r" id="rs">最初から</button></div></div>
+  <div class="box"><h3>たこねこの成績</h3><div class="smallnote">倒した兵力 ${stats.kill.toFixed(1)}M・失った兵力 ${stats.lost.toFixed(1)}M・王都の駐屯 ${hms(stats.garS)}・王都の占領 ${stats.caps}回</div></div>`}
+ else{const sel=(k,o,v)=>`<select data-cfg="${k}">${Object.entries(o).map(([a,l])=>`<option value="${a}"${a==v?' selected':''}>${l}</option>`).join('')}</select>`;
+  const EN={early:'はじめから中',late:'開戦2分前に入る',out:'外から攻める'},PL={cap:'王都を取りに行く',wait:'様子見',out:'出ない'};
+  b=`<div class="box"><h3>外交とルール</h3><div class="cfg">
+   <span>外交</span>${sel('dip',{ffa:'三つ巴',nap:'lst1×GODD 不可侵',pactL:'lst1×GODD 共闘（王都は lst1）',tv:'GODD×Valk 共闘'},S.dip)}
+   <span>ルール</span>${sel('mode',{in:'王国内の王都戦',duel:'王国対決'},S.mode)}
+   <span>100%までの時間（分）</span><input type="number" inputmode="numeric" data-cfg="tfull" value="${S.tfull}" min="30" max="480">
+   <span>強さの効き方 k</span><input type="number" inputmode="decimal" step="0.1" data-cfg="k" value="${S.k}" min="1" max="3">
+   <span>2軍も出す（AI）</span>${sel('two',{0:'出さない',1:'出す'},S.two?1:0)}
+
+   <span>作戦に従う割合（%）</span><input type="number" inputmode="numeric" data-cfg="obey" value="${S.obey}" min="0" max="100"><span>一斉突撃（盟主 AI）</span>${sel('autoRush',{1:'する',0:'しない'},S.autoRush?1:0)}<span>集結の待ち時間（秒）</span><input type="number" inputmode="numeric" data-cfg="rallyWait" value="${S.rallyWait}" min="60" max="600" step="60"></div></div>
+  <div class="box"><h3>都市</h3><div class="cfg">
+   <span>隣の都市を失ったとき</span>${sel('loseMode',{evict:'駐屯は城へ戻り、王都は持ち主なし',stop:'駐屯は残るが、占領率は増えない',keep:'駐屯も占領率もそのまま'},S.loseMode)}
+   <span>Lv6 どうしの隣接</span>${sel('adj6',{1:'隣接している',0:'隣接していない'},S.adj6?1:0)}
+   <span>WAY7 との条約</span>${sel('wayPact',{castle:'城は攻めない（都市は攻める）',all:'城も都市も攻めない',none:'なし'},S.wayPact)}
+   <span>盟主 AI の宣戦（開戦から分）</span><input type="number" inputmode="numeric" data-cfg="cwT" value="${S.cwT}" min="0" max="470">
+   <span>宣戦された都市の駐屯（盟主 AI、部隊）</span><input type="number" inputmode="numeric" data-cfg="cityDef" value="${S.cityDef}" min="0" max="20">
+   <span>フロストスターを守る駐屯（部隊）</span><input type="number" inputmode="numeric" data-cfg="frostN" value="${S.frostN}" min="1" max="20">
+   <span>都市の駐屯の上限</span><input type="number" inputmode="numeric" data-cfg="cityGar" value="${S.cityGar}" min="1" max="40">
+   <span>Lv6 の耐久</span><input type="number" inputmode="numeric" data-cfg="cityDur" value="${S.cityDur}" min="10000" max="400000" step="10000">
+   <span>都市の守備兵（M）</span><input type="number" inputmode="decimal" data-cfg="cityNpc" value="${S.cityNpc}" min="0.1" max="10" step="0.1"></div></div>
+  ${AL.map(a=>`<div class="box"><h3>[${a.tag}]</h3><div class="cfg">${a.id==='WAY7'?'<span>禁域</span><span>外のまま</span>':`<span>禁域に入る</span>${sel('entry.'+a.id,EN,S.entry[a.id])}`}<span>都市に宣戦（盟主 AI）</span>${sel('cw.'+a.id,Object.fromEntries([['','しない'],...CITY.map((c,i)=>[String(i),c.n]).filter(([i])=>CITY[+i].own!==a.i)]),S.cw[a.id])}<span>作戦</span>${sel('plan.'+a.id,PL,S.plan[a.id])}<span>参加率（%）</span><input type="number" inputmode="numeric" data-cfg="part.${a.id}" value="${S.part[a.id]}" min="0" max="100"><span>禁域の中の城を殴る</span>${sel('aggr.'+a.id,{0:'しない',1:'する'},S.aggr[a.id]?1:0)}<span>上級リーグ外の人数</span><input type="number" inputmode="numeric" data-cfg="extra.${a.id}" value="${S.extra[a.id]}" min="0" max="60"></div></div>`).join('')}
+  <button class="bigb r" id="rs">この設定で最初から</button><button class="bigb b" id="rsd">初めの設定に戻す</button>`}
+ screen('王都争奪戦',tabs,capTab,b,'');
+ const el=$('#scr');el.querySelectorAll('[data-tab]').forEach(x=>x.onclick=()=>openCap(x.dataset.tab));
+ el.querySelectorAll('[data-spd]').forEach(x=>x.onclick=()=>{S.speed=+x.dataset.spd;saveS();openCap()});
+ const pz=$('#pz');if(pz)pz.onclick=()=>{wasPaused=!wasPaused;openCap()};
+ const rs=$('#rs');if(rs)rs.onclick=()=>{saveS();openTitle()};
+ const rsd=$('#rsd');if(rsd)rsd.onclick=()=>{S=structuredClone(DEF);saveS();openCap('cfg')};
+ el.querySelectorAll('[data-cfg]').forEach(x=>x.onchange=()=>{const k=x.dataset.cfg.split('.');let v=x.value;if(x.type==='number')v=+v;if(k[0]==='two'||k[0]==='aggr'||k[0]==='adj6'||k[0]==='autoRush')v=v==='1';
+  if(k.length===2)S[k[0]][k[1]]=v;else S[k[0]]=v;saveS();if(k[0]==='role'){drawChat(true);ui()}})}
+function showResult(w){const b=`<div class="box" style="text-align:center"><h3 style="font-size:20px">${w<0?'占領した同盟なし':w===ME?'lst1 の勝ち！':`[${AL[w].tag}] の勝ち`}</h3><div class="smallnote">${t>=PRE+DUR?'時間切れ':'占領率100%'}・${clockStr(t)}</div></div>
+ <div class="box">${AL.map((a,i)=>`<div class="rk"><b>${i+1}</b><div>[${a.tag}]<div class="bar"><i style="width:${a.pct}%;background:${a.i===ME?'#3f86e6':'#d9637f'}"></i></div></div><b class="n">${a.pct.toFixed(2)}%</b></div>`).join('')}</div>
+ <div class="box"><h3>たこねこの成績</h3><div class="smallnote">倒した兵力 ${stats.kill.toFixed(1)}M・失った兵力 ${stats.lost.toFixed(1)}M・王都の駐屯 ${hms(stats.garS)}・王都の占領 ${stats.caps}回</div></div><button class="bigb r" id="rs2">もう一度</button>`;
+ wasPaused=true;screen('王都争奪戦の結果',null,null,b,'');$('#rs2').onclick=()=>{openTitle()}}
+let allyTab='war';
+const CAPI='<svg viewBox="0 0 60 52"><ellipse cx="30" cy="44" rx="27" ry="7" fill="#c9a55a"/><ellipse cx="30" cy="42" rx="22" ry="5.5" fill="#e8e2d4"/><path d="M12 42 V24 H48 V42Z" fill="#d9dce6"/><path d="M20 24 V12 H40 V24Z" fill="#eef0f6"/><path d="M10 26 L14 16 L18 26Z M42 26 L46 16 L50 26Z M18 14 L24 3 L30 14Z M30 14 L36 3 L42 14Z" fill="#3f6fd0"/><path d="M26 12 L30 0 L34 12Z" fill="#2f5bb8"/><rect x="27" y="32" width="6" height="10" rx="3" fill="#6a7088"/></svg>';
+function rcTarget(tg){return tg.k==='cap'?['Lv.7 王都',0,0]:tg.k==='city'?[`Lv.${cities[tg.i].lv} ${cities[tg.i].n}`,cities[tg.i].x,cities[tg.i].y]:tg.k==='bal'?[bals[tg.i].n,bals[tg.i].x,bals[tg.i].y]:[castles[tg.id].nm,castles[tg.id].x,castles[tg.id].y]}
+function openAlly(tab){if(wasPaused===null)wasPaused=paused;if(tab)allyTab=tab;const m=me();let b='';
+ if(allyTab==='war'){const onW=t>=PRE;const ids=new Set(squads.filter(q=>q.a===ME&&((q.st==='gar'&&q.tg?.k==='cap')||((q.st==='march'||q.st==='wait'||q.st==='join')&&q.tg?.k==='cap'))).map(q=>q.c));
+  const all=new Set(squads.filter(q=>(q.st==='gar'||q.st==='march'||q.st==='wait'||q.st==='join')&&q.tg?.k==='cap').map(q=>q.c));
+  b=`<div class="wc"><div class="wl"><div class="wh"><span class="sw">${ICON.sword}</span>${onW?'争奪中':'まもなく開始'}</div><div>争奪目標：#133 Lv.7 王都</div><div>⏱ ${onW?'残り時間':'開始まで'}：<span class="n">${hms(onW?PRE+DUR-t:PRE-t)}</span></div>
+   <div class="chips"><span>👥 <b class="n">${ids.size}</b></span><span>👁 <b class="n">${all.size}</b></span></div></div><div class="wr">${CAPI}<b>Lv.7 王都</b><button class="lnk n" id="goCapL">#133(${CAPXY.x},${CAPXY.y})</button></div></div>`}
+ else if(allyTab==='rally'){const L=rallies.filter(r=>r.a===ME);
+  b=L.length?L.map(r=>{const lc=castles[r.lead.c];const [tn,tx,ty]=rcTarget(r.tg);const km=Math.round(Math.hypot(m.x-tx,m.y-ty));const left=r.launch-t;
+   const arriving=r.mem.some(q=>q.st==='join');const st=left>0?(arriving?'部隊到着待ち……':'集結中……'):'出撃';
+   const mine=r.mem.some(q=>castles[q.c].me);const can=!mine&&r.mem.length<r.max&&left>0;
+   const slots=r.mem.slice(1).map(q=>`<span class="sl">${FACE('#3a4556',castles[q.c].me?'#7a4fd0':'#3f7fd8')}</span>`).join('')+Array.from({length:r.max-r.mem.length},()=>`<button class="sl add" ${can?`data-join="${r.id}"`:'disabled'} aria-label="参加"><svg viewBox="0 0 20 20"><path d="M10 3 V17 M3 10 H17" stroke="#3cbf4f" stroke-width="4.4" stroke-linecap="round"/></svg></button>`).join('');
+   return `<div class="rc"><div class="rcl"><div class="ld"><span class="pf">${FACE('#3a4556',lc.me?'#7a4fd0':'#3f7fd8')}</span><div><b>[lst1]${esc(lc.nm)}</b><div class="stt">${st}<br><span class="n">${hms(Math.max(0,left))}</span></div></div></div>
+    <div class="slots">${slots}</div><div class="cnt">▶ 参加人数 (${r.mem.length}/${r.max})</div></div>
+    <div class="rcr"><div class="atk">${ICON.sword}攻撃</div><div class="tim">${r.tg.k==='cap'?CAPI:''}</div><b>${esc(tn)}</b><div class="km">📍距離${km}km</div></div></div>`}).join(''):`<div class="emp">集結情報はありません</div>`}
+ else{const L=squads.filter(q=>q.a===ME&&q.st!=='home'&&castles[q.c].on).sort((x,y)=>y.p-x.p).slice(0,40);
+  b=L.length?`<div class="box">${L.map(q=>{const c=castles[q.c];const [tn]=q.tg?rcTarget(q.tg):['城'];return `<div class="rk" style="grid-template-columns:40px minmax(0,1fr) 78px"><span class="face" style="width:36px;height:36px">${FACE('#3a4556',c.me?'#7a4fd0':'#3f7fd8')}</span><div><b>[lst1]${esc(c.nm)}</b><div class="smallnote">${esc(stLabel(q)||'')}・${esc(tn)}</div></div><span class="n" style="text-align:right">${fmtM(q.p*q.h)}</span></div>`}).join('')}</div>`:`<div class="emp">出撃中の同盟員はいません</div>`}
+ screen('同盟戦争',[['war','戦争'],['rally','集結情報'],['mem','同盟員の戦況']],allyTab,b,'');$('#scr').classList.add('ally');
+ const el=$('#scr');el.querySelectorAll('[data-tab]').forEach(x=>x.onclick=()=>openAlly(x.dataset.tab));
+ const gl=$('#goCapL');if(gl)gl.onclick=()=>{el.hidden=true;el.classList.remove('ally');wasPaused!==null&&(paused=wasPaused);wasPaused=null;cam.x=0;cam.y=0;render();ui()};
+ el.querySelectorAll('[data-join]').forEach(x=>x.onclick=()=>{const r=rallies.find(r=>r.id===x.dataset.join);if(!r)return;el.hidden=true;el.classList.remove('ally');wasPaused!==null&&(paused=wasPaused);wasPaused=null;openJoin(r)});
+ $('#scrX').addEventListener('click',()=>el.classList.remove('ally'))}
+// 集結に参加：同盟戦争の「＋」→ 地図に戻って出撃カード（兵士数・VS・判定・出撃と時間・黄色い旗）【確認：ペッコ EoG1wEjdNyc 2:56】
+function openJoin(r){const mq=squads.filter(q=>castles[q.c].me);const pick=mq.filter(q=>q.st==='home').sort((a,b)=>b.p*b.h-a.p*a.h)[0];
+ if(!pick){strip('出せる部隊がありません');return}const lc=castles[r.lead.c];cam.x=lc.x;cam.y=lc.y;
+ sortie={tg:r.tg,act:'join',r,q:pick,wait:S.rallyWait};document.body.classList.add('sortie');drawSortie()}
+function openCastle(){if(wasPaused===null)wasPaused=paused;const mq=squads.filter(q=>castles[q.c].me);
+ const b=`<div class="box"><h3>たこねこの部隊</h3>${mq.map(q=>`<div class="rk" style="grid-template-columns:44px minmax(0,1fr) 74px"><span class="face" style="width:40px;height:40px">${FACE('#3a4556',q.no===1?'#7a4fd0':q.no===2?'#3f7fd8':'#2f9d4c')}</span><div>第${q.no}部隊 <b class="n">${fmtM(q.p)}</b><div class="bar"><i style="width:${q.h*100}%;background:#4fd06a"></i></div><div class="smallnote">${stLabel(q)||'城にいる'}・兵 ${Math.round(q.max*q.h).toLocaleString()}/${q.max.toLocaleString()}</div></div><button class="dfb${q.def!==false?' on':''}" data-def="${q.id}" aria-pressed="${q.def!==false}">守備<br>${q.def!==false?'ON':'OFF'}</button></div>`).join('')}</div>
+  <div class="box"><h3>所持品</h3><div class="smallnote">4時間バリア ${items.sh}・上位移転 ${items.up}・同盟移転 ${items.al}・行軍加速 ${items.sp}・行動力 ${ap}/100</div></div>`;
+ screen('城塞',null,null,b,'');
+ $('#scr').querySelectorAll('[data-def]').forEach(x=>x.onclick=()=>{const q=squads[+x.dataset.def];q.def=q.def===false;strip(`第${q.no}部隊：城の守備 ${q.def?'ON':'OFF'}`);openCastle()})}
+
+/* ================= 操作 ================= */
+const ptr=new Map();let drag=null,pinch=null,moved=false;
+CV.addEventListener('pointerdown',e=>{CV.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);moved=false;
+ if(ptr.size===1)drag={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y};if(ptr.size===2){const [a,b]=[...ptr.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),T:cam.T};drag=null}});
+CV.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;ptr.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pinch&&ptr.size===2){const [a,b]=[...ptr.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);cam.T=Math.max(4,Math.min(40,pinch.T*d/pinch.d));moved=true;afterCam();return}
+ if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>6)moved=true;if(moved){cam.x=drag.cx-dx/cam.T;cam.y=drag.cy+dy/(cam.T*K);afterCam()}}});
+const up=e=>{const was=ptr.has(e.pointerId);ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(!was)return;if(ptr.size===0){if(!moved)tap(e.clientX,e.clientY);drag=null}};
+CV.addEventListener('pointerup',up);CV.addEventListener('pointercancel',e=>{ptr.delete(e.pointerId);drag=null;pinch=null});
+CV.addEventListener('wheel',e=>{e.preventDefault();const f=Math.exp(-e.deltaY*0.0015);const wx=cam.x+(e.clientX-W/2)/cam.T,wy=cam.y-(e.clientY-H/2)/(cam.T*K);cam.T=Math.max(4,Math.min(40,cam.T*f));cam.x=wx-(e.clientX-W/2)/cam.T;cam.y=wy+(e.clientY-H/2)/(cam.T*K);afterCam()},{passive:false});
+function afterCam(){homeKm();cam.x=Math.max(-125,Math.min(95,cam.x));cam.y=Math.max(-100,Math.min(90,cam.y));if(sel)closeCard();if(relo.on){relo.on=false;$('#relo').hidden=true}render()}
+function tap(X,Y){if(ordOpen){closeOrd();return}if(sortie){closeSortie();return}if(sel){closeCard();render();return}if(relo.on){relo.on=false;$('#relo').hidden=true;render();return}
+ const wx=cam.x+(X-W/2)/cam.T,wy=cam.y-(Y-H/2)/(cam.T*K);
+ if(Math.hypot(wx,wy*1)<S.capR+.5||(Math.abs(X-sx(0))<90&&Y<sy(0)&&Y>sy(0)-cam.T*S.capR*K*2.2-90)){openCard({k:'cap'});return}
+ // 自分の行軍中の部隊をタップ → 加速・撤収
+ for(const q of squads){if(!castles[q.c].me||!(q.st==='march'||q.st==='ret'||q.st==='join'))continue;const p=posOf(q);if(Math.hypot(sx(p[0])-X,sy(p[1])-Y)<22){openCard({k:'sq',id:q.id});return}}
+ for(let i=0;i<4;i++){const b=bals[i];if(Math.hypot(wx-b.x,wy-b.y)<2.4){openCard({k:'bal',i});return}}
+ const ci=cities.findIndex(c=>Math.hypot(sx(c.x)-X,sy(c.y)-Y)<Math.max(24,cam.T*2.8));if(ci>=0){openCard({k:'city',i:ci});return}
+ if(rp){const p=rpMark(),h=Math.max(38,Math.min(72,cam.T*2.7)),RX=sx(p[0]),RY=sy(p[1]);if(Math.abs(X-RX)<h*.5+4&&Y>RY-h-h*.75&&Y<RY+4){openCard({k:'rp'});return}}
+ const c=occ.get(key(Math.round(wx),Math.round(wy)));if(c){if(c.ruin)openCard({k:'ruin',r:c});else openCard({k:'castle',id:c.id});return}
+ const rx=Math.round(wx),ry=Math.round(wy);openRelo(rx,ry)}
+$('#bHome').onclick=()=>{const m=me();cam.x=m.x;cam.y=m.y;afterCam()};
+$('#bGoCap').onclick=()=>{cam.x=0;cam.y=0;afterCam()};
+$('#bLite').onclick=()=>{S.lite=!S.lite;saveS();ui();render()};
+$('#spdBar').onclick=e=>{const b=e.target.closest('[data-sp]');if(!b)return;const v=b.dataset.sp;if(v==='p'){paused=!paused}else{S.speed=+v;paused=false;saveS()}ui()};
+$('#bCap').onclick=()=>openCap('rank');
+$('#bAlly').onclick=()=>openAlly(t>=PRE-600?'war':'rally');$('#bRally').onclick=()=>openAlly('rally');$('#contestTab').onclick=()=>{contestUntil=performance.now()+6000;ui()};$('#contest').onclick=()=>{contestUntil=0;ui()};$('#bCastle').onclick=openCastle;$('#bBag').onclick=openCastle;
+$('#chat').onclick=()=>{ordOpen?closeOrd():openOrd()};
+['#bEvent','#bVS','#bMail','#bHero'].forEach(s=>$(s).onclick=()=>strip('練習盤では使えません'));
+
+/* ================= タップを確実にする ================= */
+// iPhone では、指で押している間にボタンが作り直されると、そのタップは無かったことになる（指を置いた部品と離した時の部品が違うため）。
+// 部隊状況・チャット欄などは0.25秒ごとに作り直していたので、ボタンが押せないことが多かった（ユーザー 12/5 22:50「なんかボタンが押せないことが多々ある」）。
+// ①指が触れている間（と離して0.35秒）は画面の部品を作り直さない ②指を離した時点で、押し始めたボタンの上ならこちらで押す（ブラウザの押した判定は、0.8秒以内・40px 以内なら重ねて数えない）
+const TAPSEL='button,[role="button"],[data-o],[data-act],[data-sq],[data-slot],[data-tab],[data-wait],[data-spd],[data-def],#contest';
+let touchN=0,holdUI=0,tapDown=null,lastTap=null,downT=0;
+function uiFrozen(){return touchN>0||performance.now()<holdUI}
+document.addEventListener('pointerdown',e=>{if(e.target===CV)return;touchN++;downT=performance.now();
+ const el=e.button===0&&e.target.closest?e.target.closest(TAPSEL):null;tapDown=el&&!el.disabled?{el,x:e.clientX,y:e.clientY,t:performance.now(),id:e.pointerId}:null},true);
+function tapEnd(e){if(e.target===CV)return;touchN=Math.max(0,touchN-1);holdUI=performance.now()+350;
+ const d=tapDown;if(!d||d.id!==e.pointerId)return;tapDown=null;if(e.type!=='pointerup')return;
+ if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>14||performance.now()-d.t>900||!d.el.isConnected||d.el.disabled)return;
+ const r=d.el.getBoundingClientRect();if(e.clientX<r.left-8||e.clientX>r.right+8||e.clientY<r.top-8||e.clientY>r.bottom+8)return;
+ lastTap={x:e.clientX,y:e.clientY,t:performance.now()};d.el.click()}
+document.addEventListener('pointerup',tapEnd,true);document.addEventListener('pointercancel',tapEnd,true);
+addEventListener('click',e=>{if(!e.isTrusted||!lastTap)return;if(performance.now()-lastTap.t<800&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<40){e.stopPropagation();e.preventDefault()}},true);
+// 念のため：指が離れた知らせが来なかったときに固まらないように
+setInterval(()=>{if(touchN>0&&performance.now()-downT>5000){touchN=0;tapDown=null}},2000);
+
+/* ================= ループ ================= */
+let last=performance.now(),uiT=0;
+function loop(now){const dt=Math.min(0.1,(now-last)/1000);last=now;
+ if(!paused&&!over&&$('#scr').hidden){acc+=dt*S.speed;let n=0;while(acc>=1&&n<400){acc-=1;tick();n++;if(over)break}}
+ render();uiT+=dt;if(!uiFrozen()){if(chatDirty)drawChat();while(stripQ.length)strip(stripQ.shift())}
+ if(uiT>.25&&!uiFrozen()){uiT=0;ui();if(sel&&sel.k==='cap'&&!$('#ring').hidden){/* 中身だけ更新 */}}
+ requestAnimationFrame(loop)}
+addEventListener('resize',()=>{resize();render()});
+resize();build();openTitle();requestAnimationFrame(loop);
+window.__cg={DBG,openTitle,setRP,get rp(){return rp},pend:()=>pend,ui:()=>ui(),startRally,say,aiRelocate,arriveCastle,cities:()=>cities,eligible,declare,canDeclare,takeCity,setMain,setFrost,ordDo,openOrd,cmdOp,cmdTimed,cmdCounter,planOp,marchGroups,aiq:()=>aiq,modeOf,get ord(){return ord},pend:()=>pend,rallies:()=>rallies,get cam(){return cam},render:()=>render(),get t(){return t},set speed(v){S.speed=v},tick,squads:()=>squads,castles:()=>castles,cap:()=>cap,AL,openCap,S:()=>S,build,ruins:()=>ruins,send,knockOut,posOf,openSortie,openCard,openRelo,go:()=>go(0),get sortie(){return sortie},items:()=>items,inZone,shielded,fever,cardT,route,canPlace};
+}
+
+</script>
+</body></html>

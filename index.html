@@ -378,10 +378,12 @@ body.sortie .lord,body.sortie .spdbar,body.sortie .gem,body.sortie .homeb,body.s
 <div class="screen" id="scr" hidden></div>
 
 <script>
-/* 武闘場 上級リーグ（12/6 21:01）の1軍パワー（M）。arena_a133_1206_2101.json から。TBST はタグが GODD に変わった（id は TBST のまま）。
+/* 武闘場 上級リーグ（12/6 21:01）の1軍パワー（M）。arena_a133_1206_2101.json から。
+   lst1 は 12/8 7:16 の同盟員一覧の66人全員：[名前, 1軍M, 推定なら1, 城Lv, 欠席しがち(1=最後のログインが1日前, 2=3日以上前)]。
+   武闘場にいない43人の1軍は、武闘場にいる22人から求めた 1軍 ≈ 0.30 × 領主パワー^0.44 × e^(0.081×城Lv)（誤差 約8%）で推定。TBST はタグが GODD に変わった（id は TBST のまま）。
    以前ここに入れていた HANAKO は、龍神花が一時的に名前を変えていたもの（ユーザー 12/8 7:23）なので外した。 */
 window.ROSTER={
-lst1:[["パブロン", 15.1],["おにく3", 9.7],["笑楠狩婆", 9.5],["きてぃさん", 9.2],["特殊防衛隊", 8.9],["pppmen", 8.2],["たこねこ", 7.9],["NJKRA", 7.4],["ロイヤル無職", 7.1],["sho000", 7.1],["ステルス２HD", 7.0],["TenA", 6.9],["九頭龍００１", 6.7],["アミノ", 6.6],["シルバー7", 6.1],["pvpv", 5.8],["天馬神美", 5.8],["フレブルもち", 5.5],["麦まる", 5.3],["ハツカ", 5.1],["こぶへい", 5.1],["Kenshiro", 4.8],["xcs1230", 4.6]],
+lst1:[["パブロン",15.1,0,24,0],["おにく3",9.7,0,21,1],["笑楠狩婆",9.5,0,22,0],["きてぃさん",9.2,0,23,0],["特殊防衛隊",8.9,0,23,0],["pppmen",8.2,0,21,0],["たこねこ",7.9,0,21,0],["NJKRA",7.4,0,20,0],["ロイヤル無職",7.1,0,21,0],["sho000",7.1,0,20,0],["ライオンKID",7.1,1,20,0],["ステルス２HD",7.0,0,21,0],["TenA",6.9,0,20,0],["九頭龍００１",6.7,0,21,0],["アミノ",6.6,0,20,0],["アストラ0878",6.2,1,20,0],["シルバー7",6.1,0,20,0],["Jensun Huang",6.1,1,20,0],["音読ンレロ",6.0,1,20,0],["天馬神美",5.8,0,20,0],["pvpv",5.8,0,19,0],["フレブルもち",5.5,0,20,0],["麦まる",5.3,0,19,0],["yusuke03s",5.3,1,20,0],["ナンピン",5.2,1,19,0],["桜色の戦士",5.1,1,18,0],["こぶへい",5.1,0,19,0],["ハツカ",5.1,0,20,0],["こねねこ",5.1,1,18,0],["elroy55",5.1,1,20,0],["ななしさん",5.0,1,20,0],["ONYX零",4.9,1,20,0],["へいじい",4.9,1,19,0],["ノナック",4.9,1,19,0],["とろろのほし",4.8,1,19,0],["おちゃや",4.8,1,17,0],["Kenshiro",4.8,0,17,0],["grgrgammo",4.7,1,19,0],["xcs1230",4.6,0,16,0],["sang pembantai",4.6,1,18,0],["黒豆団子",4.5,1,18,0],["AXCEL",4.5,1,18,0],["LordJhare",4.5,1,17,0],["えびみ",4.4,1,19,0],["どっこらしょ",4.4,1,18,2],["わっき",4.3,1,18,0],["はるあら",4.2,1,17,0],["LI CHONG HUI",4.2,1,18,0],["福徳心",4.1,1,18,0],["Lizvell",4.1,1,17,0],["ul14",4.1,1,16,0],["どら右衛門",4.0,1,18,0],["むっきー",3.9,1,18,0],["masamasa7",3.9,1,18,1],["リクレイチン",3.8,1,18,0],["テオザケル",3.8,1,19,0],["よっっしぃ",3.7,1,19,0],["せれそん",3.7,1,17,0],["お好み焼き",3.6,1,16,0],["aおはぎ",3.5,1,18,0],["うよぴ",3.5,1,18,0],["まよよよよ",3.5,1,17,0],["fannnn",3.5,1,18,2],["KILLANEZ II",3.4,1,16,2],["ネスレ",3.2,1,17,0],["領主1e4ca133",2.7,1,16,0]],
 TBST:[["龍神花", 23.9],["ノートリアス", 9.9],["はび", 9.3],["Bubuu", 9.0],["karinsama", 8.6],["ニーサjr", 8.4],["Alunaa", 7.7],["kaplico", 7.6],["HARu", 7.6],["あられ01", 7.3],["VØLDEMØRT", 7.3],["HanifaH", 7.3],["D Ｈｕｇｏ", 7.2],["ERENYÆGER", 7.2],["FOX34", 7.2],["ルナうさぎ", 7.1],["Rafaeela", 7.1],["Lìloù", 7.0],["MaxValue", 6.9],["BoRds2568", 6.8],["kaizee", 6.7],["ゆっきーJapan", 6.6],["Maxim Dé Cúyper", 6.6],["kopiiko", 6.6],["Qaztime", 6.5],["Shy Shizuka", 6.4],["H R S", 6.4],["GOYA5008", 6.3],["Aleo3M", 6.3],["Wan Abud", 6.2],["オイカツ", 6.2],["SANEXTER", 6.2],["Boun723", 6.1],["KUSHAL", 5.9],["Sheshe22", 5.9],["Frazzle", 5.8],["Pikong", 5.8],["ちゃろまる", 5.8],["Natus kutus", 5.7],["夜勤", 5.7],["JOKOnt0l penjol", 5.7],["Wimm", 5.6],["Babi hutan", 5.6],["oziell", 5.5],["Lord 1bb84133", 5.4],["Fikz", 5.4],["Shiro Oni", 5.4],["Superbaby", 5.3],["bdwolf", 5.2],["Imperial Beasty", 5.1],["ゼフィ", 5.1],["KOGA", 5.1],["SOLO GANK", 5.1],["Suliwa", 5.0],["Izreal", 4.7],["deepLiner", 4.6],["Tejajin", 4.5],["maiko99", 4.4]],
 Valk:[["ーAー", 24.6],["Korokoro", 23.2],["the LARIAT", 13.0],["竜玉", 11.8],["平日禁酒", 10.7],["dai0011", 10.5],["CROWN ᶜʳᵒʷⁿ", 10.4],["MoN84", 8.6],["こよこよこよ", 8.0],["ɘ nagi ɞ", 8.0],["イロナノ", 7.6],["エテキチ", 7.6],["こりやん", 7.5],["あぼがど", 7.2],["マーサ007", 7.0],["kuinaya", 6.9],["Saha Ieu", 6.8],["ゆぽちゃむ", 6.3],["ひにに", 6.3],["LordSugiono", 6.3],["壁1000", 6.2],["Gen lei", 6.0],["きゃっする", 5.8],["ふらふらん", 5.7],["YahikoTendo", 5.7],["natsuaki", 5.3],["しれん", 5.3],["ＮＯＮＡＭＥ", 5.3],["ユウジ特等", 5.1],["JHOSHUA", 5.0],["ありすす", 4.2],["mayamei", 3.5]],
 WAY7:[["Makotcha", 8.6],["kyö", 8.0],["hamukotaro", 8.0],["BOND7", 7.4],["REN君", 7.0],["ヴぁんぱぃあ", 6.8],["りょっこ", 6.6],["ぶろん", 6.5],["カフェラテ45", 6.2],["Kio0123", 5.9],["ポーセリン", 5.8],["ミスターF", 5.7],["のあ太郎", 5.4],["無名者", 5.4],["ちゅちょ", 5.2],["326s", 5.2],["うわわわ", 5.0],["FuTA", 4.8],["グロちゃん", 4.8],["魂道組長", 4.5],["レオモデム", 3.2]],
@@ -402,8 +404,8 @@ const TCOL=['87,201,110','154,90,208','79,134,224','230,190,60']; // 勢力地�
 const CITY=[{n:'フロストスター',lv:6,x:-78,y:-12,own:0},{n:'ゴールドメイン',lv:6,x:60,y:-93,own:1},{n:'ドーンフレイム',lv:6,x:79,y:73,own:2},{n:'スターウォッチ',lv:5,x:-112,y:-58,own:0},{n:'ブリークムーン',lv:5,x:-112,y:46,own:3}];
 const BALS=[{n:'北西弩砲',x:-10,y:8},{n:'北東弩砲',x:9,y:8},{n:'南西弩砲',x:-10,y:-10},{n:'南東弩砲',x:9,y:-10}]; // TLI の座標表（489,505・508,505・489,487・508,487）。王都は 499,497 // 名前と斜め4隅は【確認】、11マスは【推測：目測】
 const DEF={speed:1,mode:'in',dip:'ffa',role:'me',entry:{lst1:'late',TBST:'late',Valk:'late',WAY7:'out'},plan:{lst1:'cap',TBST:'cap',Valk:'cap',WAY7:'cap'},part:{lst1:75,TBST:65,Valk:70,WAY7:70},
- aggr:{lst1:false,TBST:false,Valk:true,WAY7:false},two:2,extra:{lst1:20,TBST:15,Valk:8,WAY7:20},extraP:3.0,dz:50,inner:12,capR:7,k:2,tfull:120,gref:210,npcN:30,npcP:3.5,
- secIn:6.3,secOut:1.9,cardRaw:true,heal:20,rallyWait:300,maxDef:30,cntN:10,cntP:8,cntW:12,cntLate:60,resv:true,convK:12,rot:.5,retk:90,strongJ:.4,lead1:true,keep1:true,hx:3,vetC:true,vetK:1,rv:3,lite:true,durMax:10000,ruinS:300,fever:900,burnS:600,shieldS:14400,
+ aggr:{lst1:false,TBST:false,Valk:true,WAY7:false},two:2,extra:{lst1:0,TBST:15,Valk:8,WAY7:20},extraP:4.4,dz:50,inner:12,capR:7,k:2,tfull:120,gref:210,npcN:30,npcP:3.5,
+ secIn:6.3,secOut:1.9,cardRaw:true,heal:20,rallyWait:300,maxDef:30,cntN:10,cntP:8,cntW:12,cntLate:60,resv:true,convK:12,rot:.5,retk:90,strongJ:.4,lead1:true,keep1:true,hx:3,vetC:true,vetK:1,rv:4,lite:true,durMax:10000,ruinS:300,fever:900,burnS:600,shieldS:14400,
  castleGar:10,autoRush:true,cw:{lst1:'',TBST:'',Valk:'',WAY7:''},cwT:60,adj6:true,loseMode:'evict',wayPact:'castle',cityDef:10,cityGar:10,cityNpc:1.3,cityDur:200000,cityHit:1000,obey:90,frostN:8,scen:'133',exp:{lst1:.4,TBST:.65,Valk:.8,WAY7:.45}};
 // 都市（12/5 の運営の回答）：王都を攻撃できるのは、王都の隣の都市（#133 では Lv6 の3つ）を持つ同盟だけ。争奪戦の途中で失うと攻撃できなくなる【確認】
 //   cw＝盟主 AI が宣戦する都市（CITY の番号）、cwT＝開戦から何分後か、loseMode＝隣の都市を失ったときの駐屯と占領率の扱い（不明なので選ぶ）
@@ -411,7 +413,9 @@ const DEF={speed:1,mode:'in',dip:'ffa',role:'me',entry:{lst1:'late',TBST:'late',
 //   カードの時間＝1マス約1.9秒（禁域の外の速さと見る）、禁域の中の実際＝1マス約6.3秒（約3.3倍遅い）【単一】
 let S;try{S=Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem('capgame5')||'{}'))}catch(e){S=structuredClone(DEF)}
 // 12/8 5時台：1回の攻撃が駐屯の何部隊と戦うかを録画（34:30「×9」）に合わせて4→30にした。前の保存の値は置き換える
-try{const o=JSON.parse(localStorage.getItem('capgame5')||'{}');if((o.rv||0)<3){S.maxDef=DEF.maxDef;S.two=DEF.two;S.rv=3}}catch(e){}
+try{const o=JSON.parse(localStorage.getItem('capgame5')||'{}');if((o.rv||0)<3){S.maxDef=DEF.maxDef;S.two=DEF.two;S.rv=3}
+ // 12/8 7時台：lst1 は同盟員一覧の66人全員の実名にしたので、lst1 の上級リーグ外の人数は0に。上級リーグ外の人の強さは lst1 の43人の推定の平均 4.4M に
+ if((o.rv||0)<4){S.extra=Object.assign({},S.extra,{lst1:0});S.extraP=DEF.extraP;S.rv=4}}catch(e){}
 const saveS=()=>{try{localStorage.setItem('capgame5',JSON.stringify(Object.assign({},S,SBAK||{})))}catch(e){}};
 const AL=ALLY.map((a,i)=>({...a,i}));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -510,7 +514,7 @@ function build(){
  let id=0;
  AL.forEach((a,ai)=>{
   const sc=SCEN[S.scen],gn=(S.genOv&&S.genOv[a.id])||(sc&&sc.gen?sc.gen[a.id]:null);
-  let L=(gn?genRoster(gn[0],gn[1]||1,gn[2]||1,7+ai*131).concat(ai===ME?[['たこねこ',7.9]]:[]):ROSTER[a.id]).map(([nm,p,est])=>({nm,p,est:!!est}));
+  let L=(gn?genRoster(gn[0],gn[1]||1,gn[2]||1,7+ai*131).concat(ai===ME?[['たこねこ',7.9]]:[]):ROSTER[a.id]).map(([nm,p,est,lv,aw])=>({nm,p,est:!!est,lv0:lv||0,aw:aw||0}));
   for(let i=0;i<(S.extra[a.id]||0);i++)L.push({nm:'同盟員',p:S.extraP*(.7+.6*rnd()),ext:true});
   L.sort((x,y)=>y.p-x.p);
   const ins=S.entry[a.id]==='early'&&ai<3;
@@ -521,7 +525,7 @@ function build(){
    for(const s of pool){if(canPlace(s[0],s[1])){pos=s;break}}
    if(!pos)for(const s of spOut){if(canPlace(s[0],s[1])){pos=s;break}}
    if(!pos)return;
-   const c={id:id++,a:ai,nm:m.nm,p:m.p,est:m.est,ext:m.ext,me:isMe,lv:isMe?21:m.nm==='龍神花'?28:Math.max(15,Math.min(27,Math.round(14+m.p*.72))),x:pos[0],y:pos[1],dur:S.durMax,burnT:-99,on:true,rank:0,shieldUntil:0,feverUntil:-1e9,gar:[]};
+   const c={id:id++,a:ai,nm:m.nm,p:m.p,est:m.est,ext:m.ext,me:isMe,lv:isMe?21:m.lv0||(m.nm==='龍神花'?28:Math.max(15,Math.min(27,Math.round(14+m.p*.72)))),aw:m.aw||0,x:pos[0],y:pos[1],dur:S.durMax,burnT:-99,on:true,rank:0,shieldUntil:0,feverUntil:-1e9,gar:[]};
    // 禁域の外の城：たこねこはバリアを張ったところから始める。ほかの人は8割がバリア中【仮】
    if(!inZone(c.x,c.y)&&(isMe||rnd()<.8))c.shieldUntil=S.shieldS;
    castles.push(c);occupy(c,true);
@@ -552,7 +556,7 @@ function traits(c,ri,n){const ex=xp(c.a),top=n>1?1-ri/(n-1):1;
  c.hospCap=Math.max(...squads.filter(q=>q.c===c.id).map(q=>q.p),1)*1.5;
  // ログイン：開戦前に来る人が大半、遅れて来る人もいる。深夜は1人ずつ寝る（王国78 は62人→深夜に減った）。朝に戻る人もいる
  c.sched=[];if(c.me){c.sched=[[-1e9,1e9]];c.lookP=3;c.react=0;return}
- if(rnd()>=S.part[AL[c.a].id]/100)return;
+ if(c.aw>=2||rnd()>=S.part[AL[c.a].id]/100*(c.aw===1?.5:1))return;
  const j=rnd()<.78?Math.floor(PRE-900+rnd()*780):Math.floor(PRE+rnd()*rnd()*3600);
  let lv=PRE+DUR+600;const HL=[23,0,1,2,3,4,5,6];for(let i=0;i<HL.length;i++){const a=HOURF[HL[i]]??.5,b=HOURF[(HL[i]+1)%24]??.5;const stay=Math.min(1,(b/a)*(.9+.2*c.sk));if(rnd()>stay){lv=PRE+i*3600+Math.floor(rnd()*3600);break}}
  lv=Math.max(lv,j+600);c.sched.push([j,lv]);

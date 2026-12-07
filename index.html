@@ -381,11 +381,13 @@ body.sortie .lord,body.sortie .spdbar,body.sortie .gem,body.sortie .homeb,body.s
 /* 武闘場 上級リーグ（12/6 21:01）の1軍パワー（M）。arena_a133_1206_2101.json から。
    lst1 は 12/8 7:16 の同盟員一覧の66人全員：[名前, 1軍M, 推定なら1, 城Lv, 欠席しがち(1=最後のログインが1日前, 2=3日以上前)]。
    武闘場にいない43人の1軍は、武闘場にいる22人から求めた 1軍 ≈ 0.30 × 領主パワー^0.44 × e^(0.081×城Lv)（誤差 約8%）で推定。TBST はタグが GODD に変わった（id は TBST のまま）。
+   LGC（Valk 傘下、12/8 7:43 のユーザーの説明で #133 に入れた）も武闘場 12/6 21:01 の16人。
    以前ここに入れていた HANAKO は、龍神花が一時的に名前を変えていたもの（ユーザー 12/8 7:23）なので外した。 */
 window.ROSTER={
 lst1:[["パブロン",15.1,0,24,0],["おにく3",9.7,0,21,1],["笑楠狩婆",9.5,0,22,0],["きてぃさん",9.2,0,23,0],["特殊防衛隊",8.9,0,23,0],["pppmen",8.2,0,21,0],["たこねこ",7.9,0,21,0],["NJKRA",7.4,0,20,0],["ロイヤル無職",7.1,0,21,0],["sho000",7.1,0,20,0],["ライオンKID",7.1,1,20,0],["ステルス２HD",7.0,0,21,0],["TenA",6.9,0,20,0],["九頭龍００１",6.7,0,21,0],["アミノ",6.6,0,20,0],["アストラ0878",6.2,1,20,0],["シルバー7",6.1,0,20,0],["Jensun Huang",6.1,1,20,0],["音読ンレロ",6.0,1,20,0],["天馬神美",5.8,0,20,0],["pvpv",5.8,0,19,0],["フレブルもち",5.5,0,20,0],["麦まる",5.3,0,19,0],["yusuke03s",5.3,1,20,0],["ナンピン",5.2,1,19,0],["桜色の戦士",5.1,1,18,0],["こぶへい",5.1,0,19,0],["ハツカ",5.1,0,20,0],["こねねこ",5.1,1,18,0],["elroy55",5.1,1,20,0],["ななしさん",5.0,1,20,0],["ONYX零",4.9,1,20,0],["へいじい",4.9,1,19,0],["ノナック",4.9,1,19,0],["とろろのほし",4.8,1,19,0],["おちゃや",4.8,1,17,0],["Kenshiro",4.8,0,17,0],["grgrgammo",4.7,1,19,0],["xcs1230",4.6,0,16,0],["sang pembantai",4.6,1,18,0],["黒豆団子",4.5,1,18,0],["AXCEL",4.5,1,18,0],["LordJhare",4.5,1,17,0],["えびみ",4.4,1,19,0],["どっこらしょ",4.4,1,18,2],["わっき",4.3,1,18,0],["はるあら",4.2,1,17,0],["LI CHONG HUI",4.2,1,18,0],["福徳心",4.1,1,18,0],["Lizvell",4.1,1,17,0],["ul14",4.1,1,16,0],["どら右衛門",4.0,1,18,0],["むっきー",3.9,1,18,0],["masamasa7",3.9,1,18,1],["リクレイチン",3.8,1,18,0],["テオザケル",3.8,1,19,0],["よっっしぃ",3.7,1,19,0],["せれそん",3.7,1,17,0],["お好み焼き",3.6,1,16,0],["aおはぎ",3.5,1,18,0],["うよぴ",3.5,1,18,0],["まよよよよ",3.5,1,17,0],["fannnn",3.5,1,18,2],["KILLANEZ II",3.4,1,16,2],["ネスレ",3.2,1,17,0],["領主1e4ca133",2.7,1,16,0]],
 TBST:[["龍神花", 23.9],["ノートリアス", 9.9],["はび", 9.3],["Bubuu", 9.0],["karinsama", 8.6],["ニーサjr", 8.4],["Alunaa", 7.7],["kaplico", 7.6],["HARu", 7.6],["あられ01", 7.3],["VØLDEMØRT", 7.3],["HanifaH", 7.3],["D Ｈｕｇｏ", 7.2],["ERENYÆGER", 7.2],["FOX34", 7.2],["ルナうさぎ", 7.1],["Rafaeela", 7.1],["Lìloù", 7.0],["MaxValue", 6.9],["BoRds2568", 6.8],["kaizee", 6.7],["ゆっきーJapan", 6.6],["Maxim Dé Cúyper", 6.6],["kopiiko", 6.6],["Qaztime", 6.5],["Shy Shizuka", 6.4],["H R S", 6.4],["GOYA5008", 6.3],["Aleo3M", 6.3],["Wan Abud", 6.2],["オイカツ", 6.2],["SANEXTER", 6.2],["Boun723", 6.1],["KUSHAL", 5.9],["Sheshe22", 5.9],["Frazzle", 5.8],["Pikong", 5.8],["ちゃろまる", 5.8],["Natus kutus", 5.7],["夜勤", 5.7],["JOKOnt0l penjol", 5.7],["Wimm", 5.6],["Babi hutan", 5.6],["oziell", 5.5],["Lord 1bb84133", 5.4],["Fikz", 5.4],["Shiro Oni", 5.4],["Superbaby", 5.3],["bdwolf", 5.2],["Imperial Beasty", 5.1],["ゼフィ", 5.1],["KOGA", 5.1],["SOLO GANK", 5.1],["Suliwa", 5.0],["Izreal", 4.7],["deepLiner", 4.6],["Tejajin", 4.5],["maiko99", 4.4]],
 Valk:[["ーAー", 24.6],["Korokoro", 23.2],["the LARIAT", 13.0],["竜玉", 11.8],["平日禁酒", 10.7],["dai0011", 10.5],["CROWN ᶜʳᵒʷⁿ", 10.4],["MoN84", 8.6],["こよこよこよ", 8.0],["ɘ nagi ɞ", 8.0],["イロナノ", 7.6],["エテキチ", 7.6],["こりやん", 7.5],["あぼがど", 7.2],["マーサ007", 7.0],["kuinaya", 6.9],["Saha Ieu", 6.8],["ゆぽちゃむ", 6.3],["ひにに", 6.3],["LordSugiono", 6.3],["壁1000", 6.2],["Gen lei", 6.0],["きゃっする", 5.8],["ふらふらん", 5.7],["YahikoTendo", 5.7],["natsuaki", 5.3],["しれん", 5.3],["ＮＯＮＡＭＥ", 5.3],["ユウジ特等", 5.1],["JHOSHUA", 5.0],["ありすす", 4.2],["mayamei", 3.5]],
+LGC:[["MALTI PACK", 8.7],["ネコダラケ", 8.0],["ししまるしし", 7.8],["はる丸", 7.2],["ライスター", 7.2],["ラチオ", 6.7],["Hemingway", 6.7],["てんてんうに", 6.6],["リ ムル", 6.5],["蘭真", 6.3],["FlatTop fhs", 5.8],["ガイル", 5.6],["ゾータス", 5.2],["武天老師", 5.0],["のあーる氏", 5.0],["しゅくる", 3.9]],
 WAY7:[["Makotcha", 8.6],["kyö", 8.0],["hamukotaro", 8.0],["BOND7", 7.4],["REN君", 7.0],["ヴぁんぱぃあ", 6.8],["りょっこ", 6.6],["ぶろん", 6.5],["カフェラテ45", 6.2],["Kio0123", 5.9],["ポーセリン", 5.8],["ミスターF", 5.7],["のあ太郎", 5.4],["無名者", 5.4],["ちゅちょ", 5.2],["326s", 5.2],["うわわわ", 5.0],["FuTA", 4.8],["グロちゃん", 4.8],["魂道組長", 4.5],["レオモデム", 3.2]],
 };
 window.ALLY=[{id:"lst1",tag:"lst1"},{id:"TBST",tag:"GODD"},{id:"Valk",tag:"Valk"},{id:"WAY7",tag:"WAY7"}];
@@ -404,8 +406,8 @@ const TCOL=['87,201,110','154,90,208','79,134,224','230,190,60']; // 勢力地�
 const CITY=[{n:'フロストスター',lv:6,x:-78,y:-12,own:0},{n:'ゴールドメイン',lv:6,x:60,y:-93,own:1},{n:'ドーンフレイム',lv:6,x:79,y:73,own:2},{n:'スターウォッチ',lv:5,x:-112,y:-58,own:0},{n:'ブリークムーン',lv:5,x:-112,y:46,own:0}];
 const BALS=[{n:'北西弩砲',x:-10,y:8},{n:'北東弩砲',x:9,y:8},{n:'南西弩砲',x:-10,y:-10},{n:'南東弩砲',x:9,y:-10}]; // TLI の座標表（489,505・508,505・489,487・508,487）。王都は 499,497 // 名前と斜め4隅は【確認】、11マスは【推測：目測】
 const DEF={speed:1,mode:'in',dip:'ffa',role:'me',entry:{lst1:'late',TBST:'late',Valk:'late',WAY7:'out'},plan:{lst1:'cap',TBST:'cap',Valk:'cap',WAY7:'cap'},part:{lst1:75,TBST:65,Valk:70,WAY7:70},
- aggr:{lst1:false,TBST:false,Valk:true,WAY7:false},two:2,extra:{lst1:0,TBST:15,Valk:8,WAY7:20},extraP:4.4,dz:50,inner:12,capR:7,k:2,tfull:120,gref:210,npcN:30,npcP:3.5,
- secIn:6.3,secOut:1.9,cardRaw:true,heal:20,rallyWait:300,maxDef:30,cntN:10,cntP:8,cntW:12,cntLate:60,resv:true,convK:12,rot:.5,retk:90,strongJ:.4,lead1:true,keep1:true,hx:3,vetC:true,vetK:1,rv:4,lite:true,durMax:10000,ruinS:300,fever:900,burnS:600,shieldS:14400,
+ aggr:{lst1:false,TBST:false,Valk:true,WAY7:true},two:2,extra:{lst1:0,TBST:15,Valk:8,WAY7:10},extraP:4.4,dz:50,inner:12,capR:7,k:2,tfull:120,gref:210,npcN:30,npcP:3.5,
+ secIn:6.3,secOut:1.9,cardRaw:true,heal:20,rallyWait:300,maxDef:30,cntN:10,cntP:8,cntW:12,cntLate:60,resv:true,convK:12,rot:.5,retk:90,strongJ:.4,lead1:true,keep1:true,hx:3,vetC:true,vetK:1,rv:5,lite:true,durMax:10000,ruinS:300,fever:900,burnS:600,shieldS:14400,
  castleGar:10,autoRush:true,cw:{lst1:'',TBST:'',Valk:'',WAY7:''},cwT:60,adj6:true,loseMode:'evict',wayPact:'castle',cityDef:10,cityGar:10,cityNpc:1.3,cityDur:200000,cityHit:1000,obey:90,frostN:8,scen:'133',exp:{lst1:.4,TBST:.65,Valk:.8,WAY7:.45}};
 // 都市（12/5 の運営の回答）：王都を攻撃できるのは、王都の隣の都市（#133 では Lv6 の3つ）を持つ同盟だけ。争奪戦の途中で失うと攻撃できなくなる【確認】
 //   cw＝盟主 AI が宣戦する都市（CITY の番号）、cwT＝開戦から何分後か、loseMode＝隣の都市を失ったときの駐屯と占領率の扱い（不明なので選ぶ）
@@ -415,13 +417,16 @@ let S;try{S=Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem('
 // 12/8 5時台：1回の攻撃が駐屯の何部隊と戦うかを録画（34:30「×9」）に合わせて4→30にした。前の保存の値は置き換える
 try{const o=JSON.parse(localStorage.getItem('capgame5')||'{}');if((o.rv||0)<3){S.maxDef=DEF.maxDef;S.two=DEF.two;S.rv=3}
  // 12/8 7時台：lst1 は同盟員一覧の66人全員の実名にしたので、lst1 の上級リーグ外の人数は0に。上級リーグ外の人の強さは lst1 の43人の推定の平均 4.4M に
- if((o.rv||0)<4){S.extra=Object.assign({},S.extra,{lst1:0});S.extraP=DEF.extraP;S.rv=4}}catch(e){}
+ if((o.rv||0)<4){S.extra=Object.assign({},S.extra,{lst1:0});S.extraP=DEF.extraP;S.rv=4}
+ // 12/8 7時台後半：#133 の4つ目の枠は WAY7 から LGC に。LGC は近くの城を殴る（Valk の援護）、上級リーグ外は10人【仮】
+ if((o.rv||0)<5){S.aggr=Object.assign({},S.aggr,{WAY7:true});S.extra=Object.assign({},S.extra,{WAY7:10});S.rv=5}}catch(e){}
 const saveS=()=>{try{localStorage.setItem('capgame5',JSON.stringify(Object.assign({},S,SBAK||{})))}catch(e){}};
 const AL=ALLY.map((a,i)=>({...a,i}));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* ---- 実際にあった王都戦を再現する場面（録画で見た流れ：context/capital-siege-behavior.md）。顔ぶれは録画で分からないので、強さの並びだけ作る【仮】 ---- */
 const SCEN={
- '133':{n:'#133',sub:'今夜',none:['WAY7']}, // WAY7 とは停戦したので今夜の王都戦には出さない（ユーザー 12/8 7:40）
+ // #133：WAY7 とは停戦したので出さない（ユーザー 12/8 7:40）。その枠に Valk 傘下の LGC（王都禁域の南の lst1 の領地に張り付いている。Lv6 の都市がないので王都は攻撃できない＝ユーザー 12/8 7:43）
+ '133':{n:'#133',sub:'今夜',tags:['lst1','GODD','Valk','LGC'],rkey:{WAY7:'LGC'},allies:[[2,3]]},
  k78:{n:'王国78',sub:'WoF',tags:['WoF','B','VvV','—'],gen:{lst1:[46,4,19],TBST:[34,3,13],Valk:[30,3,11.5],WAY7:[0]},
   set:{mode:'in',tfull:120,dip:'ffa',wayPact:'none',entry:{lst1:'late',TBST:'late',Valk:'late',WAY7:'out'},plan:{lst1:'cap',TBST:'cap',Valk:'cap',WAY7:'out'},part:{lst1:92,TBST:62,Valk:58,WAY7:0},extra:{lst1:0,TBST:0,Valk:0,WAY7:0},aggr:{lst1:false,TBST:true,Valk:false,WAY7:false},cw:{lst1:'',TBST:'',Valk:'',WAY7:''},exp:{lst1:.6,TBST:.3,Valk:.3,WAY7:.3}}},
  d2529:{n:'#25 vs #29',sub:'王国対決',tags:['#25','#29','—','—'],gen:{lst1:[60,5,24],TBST:[48,3,12],Valk:[0],WAY7:[0]},
@@ -429,7 +434,7 @@ const SCEN={
  d2325:{n:'#23 vs #25',sub:'王国対決',tags:['#25','#23','—','—'],gen:{lst1:[60,6,28],TBST:[80,7,32],Valk:[0],WAY7:[0]},
   set:{mode:'duel',tfull:45,dip:'ffa',wayPact:'none',entry:{lst1:'late',TBST:'late',Valk:'out',WAY7:'out'},plan:{lst1:'cap',TBST:'cap',Valk:'out',WAY7:'out'},part:{lst1:80,TBST:90,Valk:0,WAY7:0},extra:{lst1:0,TBST:0,Valk:0,WAY7:0},aggr:{lst1:false,TBST:false,Valk:false,WAY7:false},cw:{lst1:'',TBST:'',Valk:'',WAY7:''},exp:{lst1:.8,TBST:.9,Valk:.3,WAY7:.3}}}};
 let SBAK=null;const TAG0=AL.map(a=>a.tag);
-function applyScen(){if(SBAK){Object.assign(S,SBAK);SBAK=null}AL.forEach((a,i)=>a.tag=TAG0[i]);const sc=SCEN[S.scen];if(!sc||!sc.set)return;SBAK={};
+function applyScen(){if(SBAK){Object.assign(S,SBAK);SBAK=null}AL.forEach((a,i)=>a.tag=TAG0[i]);const sc=SCEN[S.scen];if(!sc)return;if(sc.tags)sc.tags.forEach((g,i)=>AL[i].tag=g);if(!sc.set)return;SBAK={};
  for(const k in sc.set){SBAK[k]=structuredClone(S[k]);S[k]=structuredClone(sc.set[k])}sc.tags.forEach((g,i)=>AL[i].tag=g)}
 function genRoster(n,lo,hi,seed){let z=seed;const r=()=>{z=(z*16807)%2147483647;return z/2147483647};const L=[];for(let i=0;i<n;i++){const u=n>1?i/(n-1):0;L.push(['同盟員',+(lo+(hi-lo)*Math.pow(1-u,2.3)*(.92+.16*r())).toFixed(1)])}return L}
 const xp=ai=>(S.exp&&S.exp[AL[ai].id])??.5;
@@ -452,9 +457,11 @@ function setRP(x,y,k,i){rp={x,y,k:k||'tile',i};const at=k==='cap'?'王都':k==='
 
 
 function hostile(a,b){if(a===b||a<0||b<0)return false;const d=S.dip;
+ // 場面で決まった味方（#133 の Valk と傘下の LGC）は攻撃しあわない
+ const scA=SCEN[S.scen];if(scA&&scA.allies&&scA.allies.some(([x,y])=>(a===x&&b===y)||(a===y&&b===x)))return false;
  if((d==='nap'||d==='pactL')&&((a===0&&b===1)||(a===1&&b===0)))return false;
  if(d==='tv'&&((a===1&&b===2)||(a===2&&b===1)))return false;return true}
-const isWay=(a,b)=>(a===0&&b===3)||(a===3&&b===0);
+const isWay=(a,b)=>AL[3].tag==='WAY7'&&((a===0&&b===3)||(a===3&&b===0));
 // 城どうし：WAY7 とは「城を攻めない」条約がまだ有効（12/5 2時、盟主「燃やした人に謝っといて」）【確認】
 function hostileK(a,b){return hostile(a,b)&&!(S.wayPact!=='none'&&isWay(a,b))}
 // 都市どうし：WAY7 は 12/5 未明にスターウォッチを攻めたので、都市は条約の外かもしれない【未確認】
@@ -485,7 +492,9 @@ function sectorOf(x,y){const q=SPL();let a=Math.atan2(y,x)*180/Math.PI;if(a<0)a+
 // 外で待つときも、禁域に入ってからも、王都にできるだけ近い所から埋める（ユーザー 12/7 22:32「valkは王都禁域の真上に陣取ってる、みんなできるだけ近くがいいみたい」）
 function spots(ai,inside){const L=[];
  // WAY7：フロストスター都のまわりでは北側に多い（12/2 の地図：80城のうち57が北）。王都戦には出ないので禁域の外だけ【仮：並べる区画】
- if(ai===3){for(let x=-120;x<=-56;x+=4)for(let y=-6;y<=54;y+=4)L.push([x,y]);return L.sort((a,b)=>Math.hypot(a[0]+80,a[1]-22)-Math.hypot(b[0]+80,b[1]-22))}
+ if(ai===3&&AL[3].tag==='WAY7'){for(let x=-120;x<=-56;x+=4)for(let y=-6;y<=54;y+=4)L.push([x,y]);return L.sort((a,b)=>Math.hypot(a[0]+80,a[1]-22)-Math.hypot(b[0]+80,b[1]-22))}
+ // LGC（Valk 傘下）：王都禁域の南側、lst1 の領地の中で禁域の縁に張り付く（ユーザー 12/8 7:43）。禁域には入らない。並べる範囲は【仮】
+ if(ai===3){for(let r=0;r<8;r++)for(let x=Z.x0+1;x<=Z.x1;x+=4){const y=Z.y0-2-4*r;if(terrOf(x,y)===0)L.push([x,y])}return L.sort((a,b)=>Math.hypot(a[0],a[1])-Math.hypot(b[0],b[1]))}
  if(inside){for(let x=Z.x0+2;x<=Z.x1-2;x+=4)for(let y=Z.y0+2;y<=Z.y1-2;y+=4){if(inInner(x,y)||sectorOf(x,y)!==ai)continue;L.push([x,y])}}
  else{const add=(x,y)=>{if(terrOf(x,y)===ai&&edgeDist(x,y)>=2&&edgeDist(x,y)<=32)L.push([x,y])};
   for(let r=0;r<8;r++)for(let k=-20;k<=20;k++){
@@ -513,8 +522,8 @@ function build(){
  ord={id:0,main:'free',frost:false,wallOff:true,rush:true};pend=[];aiq=[];rq=[];AL.forEach(a=>{a.decl=0;a.cwJ=Math.floor(rnd()*600);a.mode='none';a.opNext=0;a.insK=0});
  let id=0;
  AL.forEach((a,ai)=>{
-  const sc=SCEN[S.scen],gn=(S.genOv&&S.genOv[a.id])||(sc&&sc.gen?sc.gen[a.id]:null);const absent=!!(sc&&sc.none&&sc.none.includes(a.id));
-  let L=(absent?[]:gn?genRoster(gn[0],gn[1]||1,gn[2]||1,7+ai*131).concat(ai===ME?[['たこねこ',7.9]]:[]):ROSTER[a.id]).map(([nm,p,est,lv,aw])=>({nm,p,est:!!est,lv0:lv||0,aw:aw||0}));
+  const sc=SCEN[S.scen],gn=(S.genOv&&S.genOv[a.id])||(sc&&sc.gen?sc.gen[a.id]:null);const absent=!!(sc&&sc.none&&sc.none.includes(a.id));const rk=(sc&&sc.rkey&&sc.rkey[a.id])||a.id;
+  let L=(absent?[]:gn?genRoster(gn[0],gn[1]||1,gn[2]||1,7+ai*131).concat(ai===ME?[['たこねこ',7.9]]:[]):ROSTER[rk]).map(([nm,p,est,lv,aw])=>({nm,p,est:!!est,lv0:lv||0,aw:aw||0}));
   for(let i=0;i<(absent?0:(S.extra[a.id]||0));i++)L.push({nm:'同盟員',p:S.extraP*(.7+.6*rnd()),ext:true});
   L.sort((x,y)=>y.p-x.p);
   const ins=S.entry[a.id]==='early'&&ai<3;
@@ -1096,8 +1105,8 @@ function dome(x,y,rx,ry){const g=G.createRadialGradient(x,y-ry*.3,rx*.2,x,y,rx);
 function drawGround(){G.fillStyle='#bab9d8';G.fillRect(0,0,W,H);const T=cam.T;
  // 領地（勢力地図の区画。色は勢力地図と同じ：lst1 緑・TBST 紫・Valk 青）
  const TC=TCOL;
- [3,0,1,2].filter(i=>AL[i].live!==false).forEach(i=>{const P=terrPoly(i);G.beginPath();P.forEach(([x,y],k)=>k?G.lineTo(sx(x),sy(y)):G.moveTo(sx(x),sy(y)));G.closePath();G.fillStyle=`rgba(${TC[i]},.13)`;G.fill();G.strokeStyle=`rgba(${TC[i]},.85)`;G.lineWidth=3;G.stroke()});
- if(T<9){[[0,Z.x0-24,16,'フロストスター郡'],[2,Z.x1*.45,Z.y1+12,'ドーンフレイム郡'],[1,Z.x1*.55,Z.y0-12,'ゴールドメイン郡'],[3,-115,-6,'WAY7 の都市']].filter(([i])=>AL[i].live!==false).forEach(([i,x,y,n])=>txt(`${n} [${AL[i].tag}]`,sx(x),sy(y),12,'#fff','center',3))}
+ [3,0,1,2].filter(i=>AL[i].live!==false&&(i!==3||AL[3].tag==='WAY7')).forEach(i=>{const P=terrPoly(i);G.beginPath();P.forEach(([x,y],k)=>k?G.lineTo(sx(x),sy(y)):G.moveTo(sx(x),sy(y)));G.closePath();G.fillStyle=`rgba(${TC[i]},.13)`;G.fill();G.strokeStyle=`rgba(${TC[i]},.85)`;G.lineWidth=3;G.stroke()});
+ if(T<9){[[0,Z.x0-24,16,'フロストスター郡'],[2,Z.x1*.45,Z.y1+12,'ドーンフレイム郡'],[1,Z.x1*.55,Z.y0-12,'ゴールドメイン郡'],[3,-115,-6,'WAY7 の都市']].filter(([i])=>AL[i].live!==false&&(i!==3||AL[3].tag==='WAY7')).forEach(([i,x,y,n])=>txt(`${n} [${AL[i].tag}]`,sx(x),sy(y),12,'#fff','center',3))}
  // 禁域の中は少しだけ色を変える（見た目は仮）
  const x0=sx(Z.x0-.5),x1=sx(Z.x1+.5),y0=sy(Z.y1+.5),y1=sy(Z.y0-.5);
  G.fillStyle='rgba(120,90,150,.07)';G.fillRect(x0,y0,x1-x0,y1-y0);
@@ -1592,7 +1601,7 @@ function openCap(tab){capTab=tab||capTab;if(wasPaused===null)wasPaused=paused;
   <div class="box"><h3>都市</h3><div class="cfg">
    <span>隣の都市を失ったとき</span>${sel('loseMode',{evict:'駐屯は城へ戻り、王都は持ち主なし',stop:'駐屯は残るが、占領率は増えない',keep:'駐屯も占領率もそのまま'},S.loseMode)}
    <span>Lv6 どうしの隣接</span>${sel('adj6',{1:'隣接している',0:'隣接していない'},S.adj6?1:0)}
-   ${AL[3].live!==false?`<span>WAY7 との条約</span>${sel('wayPact',{castle:'城は攻めない（都市は攻める）',all:'城も都市も攻めない',none:'なし'},S.wayPact)}`:''}
+   ${AL[3].live!==false&&AL[3].tag==='WAY7'?`<span>WAY7 との条約</span>${sel('wayPact',{castle:'城は攻めない（都市は攻める）',all:'城も都市も攻めない',none:'なし'},S.wayPact)}`:''}
    <span>盟主 AI の宣戦（開戦から分）</span><input type="number" inputmode="numeric" data-cfg="cwT" value="${S.cwT}" min="0" max="470">
    <span>宣戦された都市の駐屯（盟主 AI、部隊）</span><input type="number" inputmode="numeric" data-cfg="cityDef" value="${S.cityDef}" min="0" max="20">
    <span>フロストスターを守る駐屯（部隊）</span><input type="number" inputmode="numeric" data-cfg="frostN" value="${S.frostN}" min="1" max="20">

@@ -401,7 +401,7 @@ const K=0.72;                        // 斜めに見下ろす縦の縮み（金�
 const TCOL=['87,201,110','154,90,208','79,134,224','230,190,60']; // 勢力地図の色：lst1 緑・TBST 紫・Valk 青・WAY7 黄
 // 王都のまわりの都市。Lv6 の3つは TLI の座標（フロストスター 421,485・ゴールドメイン 559,404・ドーンフレイム 578,570）【確認】。
 // WAY7 のスターウォッチ（12/5 未明に lst1 から取った、フロストスターの隣）とブリークムーンは、勢力地図で王都の南西・北西。座標は【仮】
-const CITY=[{n:'フロストスター',lv:6,x:-78,y:-12,own:0},{n:'ゴールドメイン',lv:6,x:60,y:-93,own:1},{n:'ドーンフレイム',lv:6,x:79,y:73,own:2},{n:'スターウォッチ',lv:5,x:-112,y:-58,own:0},{n:'ブリークムーン',lv:5,x:-112,y:46,own:3}];
+const CITY=[{n:'フロストスター',lv:6,x:-78,y:-12,own:0},{n:'ゴールドメイン',lv:6,x:60,y:-93,own:1},{n:'ドーンフレイム',lv:6,x:79,y:73,own:2},{n:'スターウォッチ',lv:5,x:-112,y:-58,own:0},{n:'ブリークムーン',lv:5,x:-112,y:46,own:0}];
 const BALS=[{n:'北西弩砲',x:-10,y:8},{n:'北東弩砲',x:9,y:8},{n:'南西弩砲',x:-10,y:-10},{n:'南東弩砲',x:9,y:-10}]; // TLI の座標表（489,505・508,505・489,487・508,487）。王都は 499,497 // 名前と斜め4隅は【確認】、11マスは【推測：目測】
 const DEF={speed:1,mode:'in',dip:'ffa',role:'me',entry:{lst1:'late',TBST:'late',Valk:'late',WAY7:'out'},plan:{lst1:'cap',TBST:'cap',Valk:'cap',WAY7:'cap'},part:{lst1:75,TBST:65,Valk:70,WAY7:70},
  aggr:{lst1:false,TBST:false,Valk:true,WAY7:false},two:2,extra:{lst1:0,TBST:15,Valk:8,WAY7:20},extraP:4.4,dz:50,inner:12,capR:7,k:2,tfull:120,gref:210,npcN:30,npcP:3.5,
@@ -421,7 +421,7 @@ const AL=ALLY.map((a,i)=>({...a,i}));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* ---- 実際にあった王都戦を再現する場面（録画で見た流れ：context/capital-siege-behavior.md）。顔ぶれは録画で分からないので、強さの並びだけ作る【仮】 ---- */
 const SCEN={
- '133':{n:'#133',sub:'今夜'},
+ '133':{n:'#133',sub:'今夜',none:['WAY7']}, // WAY7 とは停戦したので今夜の王都戦には出さない（ユーザー 12/8 7:40）
  k78:{n:'王国78',sub:'WoF',tags:['WoF','B','VvV','—'],gen:{lst1:[46,4,19],TBST:[34,3,13],Valk:[30,3,11.5],WAY7:[0]},
   set:{mode:'in',tfull:120,dip:'ffa',wayPact:'none',entry:{lst1:'late',TBST:'late',Valk:'late',WAY7:'out'},plan:{lst1:'cap',TBST:'cap',Valk:'cap',WAY7:'out'},part:{lst1:92,TBST:62,Valk:58,WAY7:0},extra:{lst1:0,TBST:0,Valk:0,WAY7:0},aggr:{lst1:false,TBST:true,Valk:false,WAY7:false},cw:{lst1:'',TBST:'',Valk:'',WAY7:''},exp:{lst1:.6,TBST:.3,Valk:.3,WAY7:.3}}},
  d2529:{n:'#25 vs #29',sub:'王国対決',tags:['#25','#29','—','—'],gen:{lst1:[60,5,24],TBST:[48,3,12],Valk:[0],WAY7:[0]},
@@ -513,9 +513,9 @@ function build(){
  ord={id:0,main:'free',frost:false,wallOff:true,rush:true};pend=[];aiq=[];rq=[];AL.forEach(a=>{a.decl=0;a.cwJ=Math.floor(rnd()*600);a.mode='none';a.opNext=0;a.insK=0});
  let id=0;
  AL.forEach((a,ai)=>{
-  const sc=SCEN[S.scen],gn=(S.genOv&&S.genOv[a.id])||(sc&&sc.gen?sc.gen[a.id]:null);
-  let L=(gn?genRoster(gn[0],gn[1]||1,gn[2]||1,7+ai*131).concat(ai===ME?[['たこねこ',7.9]]:[]):ROSTER[a.id]).map(([nm,p,est,lv,aw])=>({nm,p,est:!!est,lv0:lv||0,aw:aw||0}));
-  for(let i=0;i<(S.extra[a.id]||0);i++)L.push({nm:'同盟員',p:S.extraP*(.7+.6*rnd()),ext:true});
+  const sc=SCEN[S.scen],gn=(S.genOv&&S.genOv[a.id])||(sc&&sc.gen?sc.gen[a.id]:null);const absent=!!(sc&&sc.none&&sc.none.includes(a.id));
+  let L=(absent?[]:gn?genRoster(gn[0],gn[1]||1,gn[2]||1,7+ai*131).concat(ai===ME?[['たこねこ',7.9]]:[]):ROSTER[a.id]).map(([nm,p,est,lv,aw])=>({nm,p,est:!!est,lv0:lv||0,aw:aw||0}));
+  for(let i=0;i<(absent?0:(S.extra[a.id]||0));i++)L.push({nm:'同盟員',p:S.extraP*(.7+.6*rnd()),ext:true});
   L.sort((x,y)=>y.p-x.p);
   const ins=S.entry[a.id]==='early'&&ai<3;
   const sp=spots(ai,ins),spOut=spots(ai,false);
@@ -1096,8 +1096,8 @@ function dome(x,y,rx,ry){const g=G.createRadialGradient(x,y-ry*.3,rx*.2,x,y,rx);
 function drawGround(){G.fillStyle='#bab9d8';G.fillRect(0,0,W,H);const T=cam.T;
  // 領地（勢力地図の区画。色は勢力地図と同じ：lst1 緑・TBST 紫・Valk 青）
  const TC=TCOL;
- [3,0,1,2].forEach(i=>{const P=terrPoly(i);G.beginPath();P.forEach(([x,y],k)=>k?G.lineTo(sx(x),sy(y)):G.moveTo(sx(x),sy(y)));G.closePath();G.fillStyle=`rgba(${TC[i]},.13)`;G.fill();G.strokeStyle=`rgba(${TC[i]},.85)`;G.lineWidth=3;G.stroke()});
- if(T<9){[[0,Z.x0-24,16,'フロストスター郡'],[2,Z.x1*.45,Z.y1+12,'ドーンフレイム郡'],[1,Z.x1*.55,Z.y0-12,'ゴールドメイン郡'],[3,-115,-6,'WAY7 の都市']].forEach(([i,x,y,n])=>txt(`${n} [${AL[i].tag}]`,sx(x),sy(y),12,'#fff','center',3))}
+ [3,0,1,2].filter(i=>AL[i].live!==false).forEach(i=>{const P=terrPoly(i);G.beginPath();P.forEach(([x,y],k)=>k?G.lineTo(sx(x),sy(y)):G.moveTo(sx(x),sy(y)));G.closePath();G.fillStyle=`rgba(${TC[i]},.13)`;G.fill();G.strokeStyle=`rgba(${TC[i]},.85)`;G.lineWidth=3;G.stroke()});
+ if(T<9){[[0,Z.x0-24,16,'フロストスター郡'],[2,Z.x1*.45,Z.y1+12,'ドーンフレイム郡'],[1,Z.x1*.55,Z.y0-12,'ゴールドメイン郡'],[3,-115,-6,'WAY7 の都市']].filter(([i])=>AL[i].live!==false).forEach(([i,x,y,n])=>txt(`${n} [${AL[i].tag}]`,sx(x),sy(y),12,'#fff','center',3))}
  // 禁域の中は少しだけ色を変える（見た目は仮）
  const x0=sx(Z.x0-.5),x1=sx(Z.x1+.5),y0=sy(Z.y1+.5),y1=sy(Z.y0-.5);
  G.fillStyle='rgba(120,90,150,.07)';G.fillRect(x0,y0,x1-x0,y1-y0);
@@ -1592,14 +1592,14 @@ function openCap(tab){capTab=tab||capTab;if(wasPaused===null)wasPaused=paused;
   <div class="box"><h3>都市</h3><div class="cfg">
    <span>隣の都市を失ったとき</span>${sel('loseMode',{evict:'駐屯は城へ戻り、王都は持ち主なし',stop:'駐屯は残るが、占領率は増えない',keep:'駐屯も占領率もそのまま'},S.loseMode)}
    <span>Lv6 どうしの隣接</span>${sel('adj6',{1:'隣接している',0:'隣接していない'},S.adj6?1:0)}
-   <span>WAY7 との条約</span>${sel('wayPact',{castle:'城は攻めない（都市は攻める）',all:'城も都市も攻めない',none:'なし'},S.wayPact)}
+   ${AL[3].live!==false?`<span>WAY7 との条約</span>${sel('wayPact',{castle:'城は攻めない（都市は攻める）',all:'城も都市も攻めない',none:'なし'},S.wayPact)}`:''}
    <span>盟主 AI の宣戦（開戦から分）</span><input type="number" inputmode="numeric" data-cfg="cwT" value="${S.cwT}" min="0" max="470">
    <span>宣戦された都市の駐屯（盟主 AI、部隊）</span><input type="number" inputmode="numeric" data-cfg="cityDef" value="${S.cityDef}" min="0" max="20">
    <span>フロストスターを守る駐屯（部隊）</span><input type="number" inputmode="numeric" data-cfg="frostN" value="${S.frostN}" min="1" max="20">
    <span>都市の駐屯の上限</span><input type="number" inputmode="numeric" data-cfg="cityGar" value="${S.cityGar}" min="1" max="40">
    <span>Lv6 の耐久</span><input type="number" inputmode="numeric" data-cfg="cityDur" value="${S.cityDur}" min="10000" max="400000" step="10000">
    <span>都市の守備兵（M）</span><input type="number" inputmode="decimal" data-cfg="cityNpc" value="${S.cityNpc}" min="0.1" max="10" step="0.1"></div></div>
-  ${AL.map(a=>`<div class="box"><h3>[${a.tag}]</h3><div class="cfg">${a.id==='WAY7'?'<span>禁域</span><span>外のまま</span>':`<span>禁域に入る</span>${sel('entry.'+a.id,EN,S.entry[a.id])}`}<span>都市に宣戦（盟主 AI）</span>${sel('cw.'+a.id,Object.fromEntries([['','しない'],...CITY.map((c,i)=>[String(i),c.n]).filter(([i])=>CITY[+i].own!==a.i)]),S.cw[a.id])}<span>作戦</span>${sel('plan.'+a.id,PL,S.plan[a.id])}<span>参加率（%）</span><input type="number" inputmode="numeric" data-cfg="part.${a.id}" value="${S.part[a.id]}" min="0" max="100"><span>禁域の中の城を殴る</span>${sel('aggr.'+a.id,{0:'しない',1:'する'},S.aggr[a.id]?1:0)}<span>上級リーグ外の人数</span><input type="number" inputmode="numeric" data-cfg="extra.${a.id}" value="${S.extra[a.id]}" min="0" max="60"></div></div>`).join('')}
+  ${AL.filter(a=>a.live!==false).map(a=>`<div class="box"><h3>[${a.tag}]</h3><div class="cfg">${a.id==='WAY7'?'<span>禁域</span><span>外のまま</span>':`<span>禁域に入る</span>${sel('entry.'+a.id,EN,S.entry[a.id])}`}<span>都市に宣戦（盟主 AI）</span>${sel('cw.'+a.id,Object.fromEntries([['','しない'],...CITY.map((c,i)=>[String(i),c.n]).filter(([i])=>CITY[+i].own!==a.i)]),S.cw[a.id])}<span>作戦</span>${sel('plan.'+a.id,PL,S.plan[a.id])}<span>参加率（%）</span><input type="number" inputmode="numeric" data-cfg="part.${a.id}" value="${S.part[a.id]}" min="0" max="100"><span>禁域の中の城を殴る</span>${sel('aggr.'+a.id,{0:'しない',1:'する'},S.aggr[a.id]?1:0)}<span>上級リーグ外の人数</span><input type="number" inputmode="numeric" data-cfg="extra.${a.id}" value="${S.extra[a.id]}" min="0" max="60"></div></div>`).join('')}
   <button class="bigb r" id="rs">この設定で最初から</button><button class="bigb b" id="rsd">初めの設定に戻す</button>`}
  screen('王都争奪戦',tabs,capTab,b,'');
  const el=$('#scr');el.querySelectorAll('[data-tab]').forEach(x=>x.onclick=()=>openCap(x.dataset.tab));

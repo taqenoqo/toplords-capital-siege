@@ -135,7 +135,7 @@ svg{display:block}
 .obtn{min-height:50px;border-radius:8px;background:linear-gradient(#5d6c8c,#46536f);border:1px solid #8b99b8;padding:4px 7px;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:1px}
 .obtn b{font-size:13px;text-shadow:var(--o);font-weight:900}.obtn small{font-size:10px;color:#e3e8f2;line-height:1.3;font-weight:700}
 .obtn.on{background:linear-gradient(#ffd36b,#e0951a);border-color:#fff3c4}.obtn.on small{color:#3a2a05}
-.obtn.r{background:linear-gradient(#e86a55,#b8452f)}.obtn.y{background:linear-gradient(#c79a2a,#9a7210)}
+.obtn.r{background:linear-gradient(#e86a55,#b8452f)}.obtn.off{filter:grayscale(.9) brightness(.72)}.ordon .strip{top:17%}.obtn.y{background:linear-gradient(#c79a2a,#9a7210)}
 .obtn.wide{width:100%;margin-top:6px;align-items:center}
 .ord .olog{font-size:11px;line-height:1.55;max-height:30vh;overflow:auto;font-weight:700}.ord .olog .y{color:#ffd36b}.ord .olog .b{color:#9fd6ff}
 .ord .onote{font-size:11px;color:#dfe4ee;margin:6px 2px;line-height:1.5;font-weight:700}
@@ -201,7 +201,7 @@ svg{display:block}
 .mode .mi{width:54px;height:54px;border-radius:10px;overflow:hidden;flex:none;display:grid;place-items:center;background:rgba(0,0,0,.25);border:2px solid #fff}.mode .mi svg{width:100%;height:100%}
 .mode b{display:block;font-size:22px;text-shadow:var(--o)}.mode small{display:block;font-size:13px;color:#fff;text-shadow:var(--o);font-weight:800}
 /* 帯の通知・争奪中の吹き出し */
-.strip{position:fixed;left:0;right:0;top:62%;z-index:4;pointer-events:none;display:flex;flex-direction:column;gap:2px;align-items:center}
+.strip{position:fixed;left:0;right:0;top:62%;z-index:9;pointer-events:none;display:flex;flex-direction:column;gap:2px;align-items:center}
 .strip div{width:100%;background:linear-gradient(90deg,rgba(20,24,36,0),rgba(20,24,36,.72) 15%,rgba(20,24,36,.72) 85%,rgba(20,24,36,0));text-align:center;font-size:14px;padding:4px 0;text-shadow:var(--o)}
 .contest{position:fixed;right:calc(max(6px,env(safe-area-inset-right,0px)) + 56px);bottom:calc(env(safe-area-inset-bottom,0px) + 194px);z-index:2;background:#fff;color:var(--ink);border-radius:8px;padding:5px 9px 5px 6px;display:flex;gap:7px;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.35);font-size:11px;line-height:1.35;max-width:170px}
 .contest svg{width:34px;height:34px;flex:none}
@@ -864,9 +864,15 @@ function cmdAct(q,c){
   if(q.st==='home'&&!R&&c.capt&&rnd()<.3){startRally(q,{k:'city',i},S.rallyWait);return true}
   dispatch(q,{k:'city',i});return true}
  return false}
-function capCheck(){if(!eligible(ME)){strip('王都への攻撃資格がありません');return false}if(cap.own===ME){strip('王都は lst1 が持っています');return false}if(t<PRE-300){strip('開戦5分前から');return false}return true}
+function capCheck(){if(!eligible(ME)){strip('王都への攻撃資格がありません');return false}if(cap.own===ME){strip('王都は lst1 が持っています');return false}if(t<PRE-300){strip('王都への集結は開戦5分前から');return false}return true}
 const inT=L=>hms(Math.max(0,L-t));
 // 同時集結：主（1軍が強い上位3人）が集結を立て、1.5秒差で着くように合わせる。本数は相手の駐屯の数で決める（4未満1本・12未満2本・それ以上3本）
+function atkAv(){const el=eligible(ME),mine=cap.own===ME,early=t<PRE-300;
+ const pre=early?`あと ${hms(PRE-300-t)}`:'';const lead=captainsOn(ME,true).some(c=>homeBest(c));const okOp=el&&!mine&&!early&&lead;
+ const g=marchGroups('cap').find(g=>g.a!==ME&&g.n>=2&&g.t1-t>=40&&hostile(g.a,ME));const lost=cap.own>=0&&cap.own!==ME;
+ const okT=el&&!mine&&!early;return {op:[okOp,early?pre:''],timed:[okT,early?pre:''],counter:[el&&lead&&(!!g||lost),el&&g?`[${AL[g.a].tag}] ${hms(g.t1-t)}`:'']}}
+function atkBtn(k,l){const [ok,sub]=atkAv()[k];return `<button class="obtn r${ok?'':' off'}" data-o="${k==='op'?'op':k}" data-av="${k}"><b>${l}</b><small>${sub}</small></button>`}
+function updAtk(){if(uiFrozen())return;const A=atkAv();document.querySelectorAll('#ord [data-av]').forEach(b=>{const [ok,sub]=A[b.dataset.av];b.classList.toggle('off',!ok);const sm=b.querySelector('small');if(sm&&sm.textContent!==sub)sm.textContent=sub})}
 function cmdOp(){if(!capCheck())return;const n=cap.gar.length,k=n>=12?3:n>=4?2:1;
  const p=planOp(ME,k,0,Math.max(120,PRE-t+5),true,true);if(!p){strip(rallies.some(r=>r.a===ME&&r.op)?'主の集結が進行中です':'集結を立てられる人がいません');return}
  if(ord.main!=='cap')setMain('cap');
@@ -883,14 +889,14 @@ function cmdCounter(){if(!eligible(ME)){strip('王都への攻撃資格があり
  const n=cap.gar.length,k=n>=12?3:n>=4?2:1;
  const g=marchGroups('cap').find(g=>g.a!==ME&&g.n>=2&&g.t1-t>=40);
  const p=g?planOp(ME,k,g.t1+7,30,true,true):(cap.own>=0&&cap.own!==ME)?planOp(ME,k,0,30,true,true):null;
- if(!p){strip(g?'間に合う主がいません':'向かっている集結がありません');return}
+ if(!p){strip(!captainsOn(ME,true).some(c=>homeBest(c))?'集結を立てられる人がいません':g?'間に合う主がいません':'向かっている集結がありません');return}
  if(ord.main!=='cap')setMain('cap');
  cmdSay(g?`【反撃】[${AL[g.a].tag}]の集結が ${clk(g.t1)} に王都に着きます。その直後（${clk(p.L0)}）に取り返すので ${atn(p.rs)} 集結お願いします！入れる人は全員参加で⚔`:`【反撃】王都を取られました！すぐ取り返します。${atn(p.rs)} 集結お願いします⚔`,'atk');strip(`反撃の集結 ${p.rs.length}本：${inT(p.L0)}後に着弾`)}
 function cmdDeclare(i){const why=canDeclare(ME,i);if(why){strip(why);return}declare(ME,i);cmdSay(`【宣戦】${cities[i].n}に宣戦しました！守備兵は毎回出るので、1軍から順番にどんどん当ててください⚔`,'city')}
 // 作戦の画面（チャット欄を押すと出る）
 let ordOpen=false,ordView='main';
-function openOrd(){ordOpen=true;ordView='main';closeCard();drawOrd()}
-function closeOrd(){ordOpen=false;$('#ord').hidden=true}
+function openOrd(){ordOpen=true;document.body.classList.add('ordon');ordView='main';closeCard();drawOrd()}
+function closeOrd(){ordOpen=false;document.body.classList.remove('ordon');$('#ord').hidden=true}
 function ordStat(){const L=castles.filter(c=>c.a===ME);const on=L.filter(c=>c.on);const fol=on.filter(c=>(c.mo||'free')===ord.main).length;const fc=cities[0];
  const inc=marchGroups('cap').filter(g=>g.a!==ME&&g.n>=2&&hostile(g.a,ME));
  return `オンライン ${on.length}/${L.length}・作戦どおり ${fol}<br>王都 ${cap.own>=0?'['+esc(AL[cap.own].tag)+'] '+cap.gar.length+'/30':'持ち主なし'}${inc.length?`・向かう集結 ${inc.length}（最初 ${hms(inc[0].t1-t)}）`:''}<br>${esc(fc.n)} ${fc.own===ME?`${fc.gar.length}/${S.cityGar}・耐久 ${Math.max(0,Math.round(fc.dur/S.cityDur*100))}%${fc.war?'・宣戦された':''}`:'なし'}・攻撃資格 ${eligible(ME)?'あり':'なし'}`}
@@ -907,7 +913,7 @@ function drawOrd(){const el=$('#ord');el.hidden=false;const cmd=S.role==='cmd';e
   h+=`<div class="otabs" role="tablist">${[['pol','方針'],['atk','攻撃'],['mov','移動'],['tog','切替']].map(([k,l])=>`<button class="otab${ordTab===k?' on':''}" role="tab" aria-selected="${ordTab===k}" data-o="tab:${k}"><i>${TI[k]}</i>${l}</button>`).join('')}</div><div class="obody" role="tabpanel">`;
   if(ordTab==='pol')h+=`<div class="ogrid3">${['cap','turtle','raid','city','hold','free'].map(M).join('')}</div>`;
   if(ordTab==='atk'&&ordView==='decl')h+=`<div class="ost n">宣戦 残り ${3-(AL[ME].decl||0)}回</div><div class="ogrid">${cities.map((c,i)=>{const why=canDeclare(ME,i);return `<button class="obtn" data-o="d${i}" ${why?'disabled':''}><b>Lv.${c.lv} ${esc(c.n)}</b><small>${c.own>=0?'['+esc(AL[c.own].tag)+']':'持ち主なし'}${why?'・'+esc(why):''}</small></button>`}).join('')}</div><button class="obtn wide" data-o="back"><b>戻る</b></button>`;
-  else if(ordTab==='atk')h+=`<div class="ogrid"><button class="obtn r" data-o="op"><b>同時集結</b></button><button class="obtn r" data-o="timed"><b>一斉着弾</b></button><button class="obtn r" data-o="counter"><b>反撃の集結</b></button><button class="obtn y" data-o="decl"><b>都市に宣戦</b>${war?`<small>${esc(war.n)}に宣戦中</small>`:''}</button></div>`;
+  else if(ordTab==='atk')h+=`<div class="ogrid">${atkBtn('op','同時集結')}${atkBtn('timed','一斉着弾')}${atkBtn('counter','反撃の集結')}<button class="obtn y" data-o="decl"><b>都市に宣戦</b>${war?`<small>${esc(war.n)}に宣戦中</small>`:''}</button></div>`;
   if(ordTab==='mov')h+=`<div class="ogrid"><button class="obtn" data-o="recall"><b>全員戻る</b></button><button class="obtn" data-o="rp"><b>集結地点に集まる</b></button><button class="obtn" data-o="enter"><b>禁域に入る</b></button><button class="obtn" data-o="exit"><b>禁域を出てバリア</b></button></div>`;
   if(ordTab==='tog')h+=`<div class="ogrid3">${T('frost','フロストスターを守る')}${T('wallOff','城の守りを外す')}${T('rush','一斉突撃')}</div>`;
   h+=`</div>`}
@@ -1194,7 +1200,7 @@ function ui(){
  const fb=[];if(m&&fever(m))fb.push(`<span class="bf r" title="戦意高揚">⚔ ${hms(m.feverUntil-t)}</span>`);if(m&&shielded(m))fb.push(`<span class="bf b" title="バリア">◆ ${hms(m.shieldUntil-t)}</span>`);
  cities.forEach(c=>{if(c.own===ME&&c.war&&t<c.war.until)fb.push(`<span class="bf r" title="${c.n}に宣戦されている（耐久）">⚠${c.n.slice(0,4)} ${Math.max(0,Math.round(c.dur/S.cityDur*100))}%</span>`)});
  if(!eligible(ME))fb.push('<span class="bf r" title="王都の攻撃資格なし">王都 資格なし</span>');
- if(ordOpen&&S.role==='cmd'){const e=$('#ost');if(e)e.innerHTML=ordStat()}
+ if(ordOpen&&S.role==='cmd'){const e=$('#ost');if(e)e.innerHTML=ordStat();if(ordTab==='atk')updAtk()}
  $('#buffs').innerHTML=fb.join('');document.querySelectorAll('#spdBar [data-sp]').forEach(b=>{const v=b.dataset.sp;const on=v==='p'?paused:(!paused&&+v===S.speed);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
  if(sortie)updSortie();
 }

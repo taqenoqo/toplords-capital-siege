@@ -402,8 +402,8 @@ const TCOL=['87,201,110','154,90,208','79,134,224','230,190,60']; // 勢力地�
 const CITY=[{n:'フロストスター',lv:6,x:-78,y:-12,own:0},{n:'ゴールドメイン',lv:6,x:60,y:-93,own:1},{n:'ドーンフレイム',lv:6,x:79,y:73,own:2},{n:'スターウォッチ',lv:5,x:-112,y:-58,own:0},{n:'ブリークムーン',lv:5,x:-112,y:46,own:3}];
 const BALS=[{n:'北西弩砲',x:-10,y:8},{n:'北東弩砲',x:9,y:8},{n:'南西弩砲',x:-10,y:-10},{n:'南東弩砲',x:9,y:-10}]; // TLI の座標表（489,505・508,505・489,487・508,487）。王都は 499,497 // 名前と斜め4隅は【確認】、11マスは【推測：目測】
 const DEF={speed:1,mode:'in',dip:'ffa',role:'me',entry:{lst1:'late',TBST:'late',Valk:'late',WAY7:'out'},plan:{lst1:'cap',TBST:'cap',Valk:'cap',WAY7:'cap'},part:{lst1:75,TBST:65,Valk:70,WAY7:70},
- aggr:{lst1:false,TBST:false,Valk:true,WAY7:false},two:false,extra:{lst1:20,TBST:15,Valk:8,WAY7:20},extraP:3.0,dz:50,inner:12,capR:7,k:2,tfull:120,gref:210,npcN:30,npcP:3.5,
- secIn:6.3,secOut:1.9,cardRaw:true,heal:20,rallyWait:300,maxDef:30,cntN:6,resv:true,convK:12,rot:.5,retk:90,rv:2,lite:true,durMax:10000,ruinS:300,fever:900,burnS:600,shieldS:14400,
+ aggr:{lst1:false,TBST:false,Valk:true,WAY7:false},two:2,extra:{lst1:20,TBST:15,Valk:8,WAY7:20},extraP:3.0,dz:50,inner:12,capR:7,k:2,tfull:120,gref:210,npcN:30,npcP:3.5,
+ secIn:6.3,secOut:1.9,cardRaw:true,heal:20,rallyWait:300,maxDef:30,cntN:10,cntP:8,cntW:12,cntLate:60,resv:true,convK:12,rot:.5,retk:90,strongJ:.4,lead1:true,keep1:true,hx:3,vetC:true,vetK:1,rv:3,lite:true,durMax:10000,ruinS:300,fever:900,burnS:600,shieldS:14400,
  castleGar:10,autoRush:true,cw:{lst1:'',TBST:'',Valk:'',WAY7:''},cwT:60,adj6:true,loseMode:'evict',wayPact:'castle',cityDef:10,cityGar:10,cityNpc:1.3,cityDur:200000,cityHit:1000,obey:90,frostN:8,scen:'133',exp:{lst1:.4,TBST:.65,Valk:.8,WAY7:.45}};
 // 都市（12/5 の運営の回答）：王都を攻撃できるのは、王都の隣の都市（#133 では Lv6 の3つ）を持つ同盟だけ。争奪戦の途中で失うと攻撃できなくなる【確認】
 //   cw＝盟主 AI が宣戦する都市（CITY の番号）、cwT＝開戦から何分後か、loseMode＝隣の都市を失ったときの駐屯と占領率の扱い（不明なので選ぶ）
@@ -411,7 +411,7 @@ const DEF={speed:1,mode:'in',dip:'ffa',role:'me',entry:{lst1:'late',TBST:'late',
 //   カードの時間＝1マス約1.9秒（禁域の外の速さと見る）、禁域の中の実際＝1マス約6.3秒（約3.3倍遅い）【単一】
 let S;try{S=Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem('capgame5')||'{}'))}catch(e){S=structuredClone(DEF)}
 // 12/8 5時台：1回の攻撃が駐屯の何部隊と戦うかを録画（34:30「×9」）に合わせて4→30にした。前の保存の値は置き換える
-try{const o=JSON.parse(localStorage.getItem('capgame5')||'{}');if((o.rv||0)<2){S.maxDef=DEF.maxDef;S.rv=2}}catch(e){}
+try{const o=JSON.parse(localStorage.getItem('capgame5')||'{}');if((o.rv||0)<3){S.maxDef=DEF.maxDef;S.two=DEF.two;S.rv=3}}catch(e){}
 const saveS=()=>{try{localStorage.setItem('capgame5',JSON.stringify(Object.assign({},S,SBAK||{})))}catch(e){}};
 const AL=ALLY.map((a,i)=>({...a,i}));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -422,8 +422,8 @@ const SCEN={
   set:{mode:'in',tfull:120,dip:'ffa',wayPact:'none',entry:{lst1:'late',TBST:'late',Valk:'late',WAY7:'out'},plan:{lst1:'cap',TBST:'cap',Valk:'cap',WAY7:'out'},part:{lst1:92,TBST:62,Valk:58,WAY7:0},extra:{lst1:0,TBST:0,Valk:0,WAY7:0},aggr:{lst1:false,TBST:true,Valk:false,WAY7:false},cw:{lst1:'',TBST:'',Valk:'',WAY7:''},exp:{lst1:.6,TBST:.3,Valk:.3,WAY7:.3}}},
  d2529:{n:'#25 vs #29',sub:'王国対決',tags:['#25','#29','—','—'],gen:{lst1:[60,5,24],TBST:[48,3,12],Valk:[0],WAY7:[0]},
   set:{mode:'duel',tfull:60,dip:'ffa',wayPact:'none',entry:{lst1:'late',TBST:'late',Valk:'out',WAY7:'out'},plan:{lst1:'cap',TBST:'cap',Valk:'out',WAY7:'out'},part:{lst1:85,TBST:55,Valk:0,WAY7:0},extra:{lst1:0,TBST:0,Valk:0,WAY7:0},aggr:{lst1:false,TBST:false,Valk:false,WAY7:false},cw:{lst1:'',TBST:'',Valk:'',WAY7:''},exp:{lst1:.85,TBST:.35,Valk:.3,WAY7:.3}}},
- d2325:{n:'#23 vs #25',sub:'王国対決',tags:['#25','#23','—','—'],gen:{lst1:[60,5,24],TBST:[80,7,32],Valk:[0],WAY7:[0]},
-  set:{mode:'duel',tfull:60,dip:'ffa',wayPact:'none',entry:{lst1:'late',TBST:'late',Valk:'out',WAY7:'out'},plan:{lst1:'cap',TBST:'cap',Valk:'out',WAY7:'out'},part:{lst1:80,TBST:90,Valk:0,WAY7:0},extra:{lst1:0,TBST:0,Valk:0,WAY7:0},aggr:{lst1:false,TBST:false,Valk:false,WAY7:false},cw:{lst1:'',TBST:'',Valk:'',WAY7:''},exp:{lst1:.8,TBST:.9,Valk:.3,WAY7:.3}}}};
+ d2325:{n:'#23 vs #25',sub:'王国対決',tags:['#25','#23','—','—'],gen:{lst1:[60,6,28],TBST:[80,7,32],Valk:[0],WAY7:[0]},
+  set:{mode:'duel',tfull:45,dip:'ffa',wayPact:'none',entry:{lst1:'late',TBST:'late',Valk:'out',WAY7:'out'},plan:{lst1:'cap',TBST:'cap',Valk:'out',WAY7:'out'},part:{lst1:80,TBST:90,Valk:0,WAY7:0},extra:{lst1:0,TBST:0,Valk:0,WAY7:0},aggr:{lst1:false,TBST:false,Valk:false,WAY7:false},cw:{lst1:'',TBST:'',Valk:'',WAY7:''},exp:{lst1:.8,TBST:.9,Valk:.3,WAY7:.3}}}};
 let SBAK=null;const TAG0=AL.map(a=>a.tag);
 function applyScen(){if(SBAK){Object.assign(S,SBAK);SBAK=null}AL.forEach((a,i)=>a.tag=TAG0[i]);const sc=SCEN[S.scen];if(!sc||!sc.set)return;SBAK={};
  for(const k in sc.set){SBAK[k]=structuredClone(S[k]);S[k]=structuredClone(sc.set[k])}sc.tags.forEach((g,i)=>AL[i].tag=g)}
@@ -509,7 +509,7 @@ function build(){
  ord={id:0,main:'free',frost:false,wallOff:true,rush:true};pend=[];aiq=[];rq=[];AL.forEach(a=>{a.decl=0;a.cwJ=Math.floor(rnd()*600);a.mode='none';a.opNext=0;a.insK=0});
  let id=0;
  AL.forEach((a,ai)=>{
-  const sc=SCEN[S.scen],gn=sc&&sc.gen?sc.gen[a.id]:null;
+  const sc=SCEN[S.scen],gn=(S.genOv&&S.genOv[a.id])||(sc&&sc.gen?sc.gen[a.id]:null);
   let L=(gn?genRoster(gn[0],gn[1]||1,gn[2]||1,7+ai*131).concat(ai===ME?[['たこねこ',7.9]]:[]):ROSTER[a.id]).map(([nm,p,est])=>({nm,p,est:!!est}));
   for(let i=0;i<(S.extra[a.id]||0);i++)L.push({nm:'同盟員',p:S.extraP*(.7+.6*rnd()),ext:true});
   L.sort((x,y)=>y.p-x.p);
@@ -526,7 +526,7 @@ function build(){
    if(!inZone(c.x,c.y)&&(isMe||rnd()<.8))c.shieldUntil=S.shieldS;
    castles.push(c);occupy(c,true);
    const mk=(pp,no)=>squads.push({id:squads.length,c:c.id,a:ai,p:pp,p0:pp,sv:0,lt:0,h:1,st:'home',no,max:sol(pp)});
-   if(isMe){mk(7.9,1);mk(2.5,2);mk(3.1,3)}else{mk(m.p,1);if(S.two)mk(m.p*.6,2)}
+   if(isMe){mk(7.9,1);mk(2.5,2);mk(3.1,3)}else{mk(m.p,1);if(+S.two===2){mk(m.p*.4,2);mk(m.p*.35,3)}else if(S.two)mk(m.p*.6,2)}
   })});
  castles.slice().sort((x,y)=>y.p-x.p).forEach((c,i)=>c.rank=i+1);
  AL.forEach((a,ai)=>{const L=castles.filter(c=>c.a===ai).sort((x,y)=>y.p-x.p);a.live=L.length>0;L.forEach((c,ri)=>traits(c,ri,L.length))});
@@ -548,7 +548,7 @@ function traits(c,ri,n){const ex=xp(c.a),top=n>1?1-ri/(n-1):1;
  c.sk=clamp(.15+.35*top+.45*ex+(rnd()-.5)*.3,.08,.97);
  c.lookP=Math.round(4+(1-c.sk)*(1-c.sk)*70*(.6+.8*rnd()));c.react=1+Math.round((1-c.sk)*12*rnd());
  c.disc=clamp(.45+.5*ex+(rnd()-.5)*.35,.2,.99);c.wild=rnd()<(1-c.disc)*.6;c.forgetWall=rnd()<(1-c.disc)*.4;
- c.healX=c.sk>.75?2.5:c.sk>.5?1.5:1;c.look=Math.floor(rnd()*c.lookP);c.afk=0;c.enterAt=0;
+ c.healX=(c.sk>.75?2.5*(S.hx||1):c.sk>.5?1.5:1);c.look=Math.floor(rnd()*c.lookP);c.afk=0;c.enterAt=0;
  c.hospCap=Math.max(...squads.filter(q=>q.c===c.id).map(q=>q.p),1)*1.5;
  // ログイン：開戦前に来る人が大半、遅れて来る人もいる。深夜は1人ずつ寝る（王国78 は62人→深夜に減った）。朝に戻る人もいる
  c.sched=[];if(c.me){c.sched=[[-1e9,1e9]];c.lookP=3;c.react=0;return}
@@ -614,13 +614,14 @@ function arriveCap(Gr){
  const broken=cap.own<0?cap.npc.every(d=>d.h<=0.02):cap.gar.length===0;
  if(broken){let w=-1,b=0;cap.con.forEach((v,i)=>{if(v>b&&eligible(i)){b=v;w=i}});if(w<0)w=a;takeCap(w,w===a?Gr:[],Gr[0]);if(w!==a)Gr.forEach(q=>goHome(q,[0,0]))}
  else Gr.forEach(q=>goHome(q,[0,0]))}
-function takeCap(w,Gr,by){const prev=cap.own;cap.own=w;cap.con=AL.map(()=>0);cap.npc=[];AL[w].capT=t;if(prev>=0)AL[prev].lostT=t;AL[w].mor=Math.min(1,(AL[w].mor??1)+.12);if(window.__TR)__TR.ev.push([t,w,prev]);
+function takeCap(w,Gr,by){const prev=cap.own;cap.own=w;cap.con=AL.map(()=>0);cap.npc=[];if(prev>=0){AL[prev].lostLong=AL[prev].pct>=AL[w].pct||t-(AL[prev].capT??t)>120;AL[prev].lostT=t}AL[w].capT=t;AL[w].mor=Math.min(1,(AL[w].mor??1)+.12);if(window.__TR)__TR.ev.push([t,w,prev]);
  cap.gar.slice().forEach(d=>{removeGar(d);goHome(d,[0,0])});
  Gr.filter(q=>q.h>0.05).forEach(q=>{if(cap.gar.length<30){q.st='gar';q.tg={k:'cap'};cap.gar.push(q)}else goHome(q,[0,0])});
  Gr.filter(q=>q.h<=0.05).forEach(q=>goHome(q,[0,0]));
  const who=by?castles[by.c]:null;say('y',`速報：[${AL[w].tag}]${who&&who.a===w?who.nm:''}が王都を占領`);
  if(w===ME||prev===ME)strip(w===ME?`${AL[ME].tag} が王都を占領しました`:`王都を [${AL[w].tag}] に取られました`);if(w===ME)stats.caps++;
- if(prev>=0)AL[prev].opNext=t+20+Math.floor(rnd()*40);
+ // 長く持っていた同盟はすぐ取り返しに動く。止め打ちで数秒持っただけの同盟は、集め直してから次へ（#25 の奪取は約3分おき）
+ if(prev>=0)AL[prev].opNext=AL[prev].lostLong?t+20+Math.floor(rnd()*40):Math.max(AL[prev].opNext||0,t+90+Math.floor(rnd()*60));
  if(S.dip==='pactL'&&w===1){cap.handT=t+30}}
 function arriveBal(Gr,i){const b=bals[i];const a=Gr[0].a;
  if(S.mode!=='duel'||t<PRE||!eligible(a)){Gr.forEach(q=>goHome(q,[b.x,b.y]));return}
@@ -816,7 +817,7 @@ function modeOf(ai){const A=AL[ai];const plan=S.plan[A.id];
 const tPlan=(ai,x0,y0)=>xp(ai)<.55&&S.cardRaw?cardT(x0,y0,0,0):route(x0,y0,0,0).T;
 const jit=c=>c.me?0:Math.round((1-c.sk)*(rnd()*5-1));
 function planOp(ai,k,land,minWait,cmd,force,fu){
- const C=captainsOn(ai,force).map(c=>({c,q:homeBest(c)})).filter(x=>x.q).sort((a,b)=>b.q.p-a.q.p).slice(0,k);if(!C.length)return null;
+ const C=captainsOn(ai,force).map(c=>({c,q:homeBest(c)})).filter(x=>x.q&&!(S.lead1&&xp(ai)>=.6&&x.q.no!==1)).sort((a,b)=>b.q.p-a.q.p).slice(0,k);if(!C.length)return null;
  C.forEach(x=>{x.T=route(x.c.x,x.c.y,0,0).T;x.Tp=tPlan(ai,x.c.x,x.c.y)});
  const L0=land||Math.max(...C.map(x=>t+minWait+x.Tp));const rs=[];
  C.forEach((x,i)=>{const w=Math.floor(L0+i*1.5-x.Tp-t)+jit(x.c);if(w<30)return;const r=startRally(x.q,{k:'cap'},w);r.hold=true;r.op=true;rs.push({r,L:t+w+x.T})});
@@ -844,8 +845,8 @@ function brain(ai,cmd){const A=AL[ai];
   for(let i=0;i+1<G.length;i++){const a1=G[i].t1,a2=G[i+1].t1;if(a2-a1<2||a1-t>150||A.insK===Math.round(a1))continue;A.insK=Math.round(a1);DBG.ins++;const tg=a1+Math.max(1,Math.floor((a2-a1)/2));
    freeSquads(ai,cmd).map(q=>({q,T:route(castles[q.c].x,castles[q.c].y,0,0).T})).filter(x=>tg-x.T>=t+1).sort((a,b)=>b.q.p-a.q.p).slice(0,2).forEach(x=>{x.q.res=true;aiq.push({q:x.q,tg:{k:'cap'},at:Math.floor(tg-x.T)})});break}
   // 慣れた同盟：相手の集結の4〜9秒後に着くように強い部隊を出しておく。跳ね返せば駐屯に入り、取られていればすぐ取り返す（#23 は #25 に取られて約8秒で取り返した＝Falcon OP 34:29〜34:37）
-  if(S.cntN&&xp(ai)>=.6){A.cntK=A.cntK||{};for(const g of marchGroups('cap').filter(g=>g.a!==ai&&g.n>=2&&hostile(g.a,ai)&&g.t1-t>=30&&g.t1-t<=400)){const key=Math.round(g.t1);if(A.cntK[key])continue;A.cntK[key]=1;DBG.ctr++;const land=g.t1+4+Math.floor(rnd()*6);
-   freeSquads(ai,cmd).map(q=>({q,T:route(castles[q.c].x,castles[q.c].y,0,0).T})).filter(x=>land-x.T>=t+1).sort((a,b)=>b.q.p-a.q.p).slice(0,S.cntN).forEach(x=>{DBG.ctrq++;x.q.res=true;aiq.push({q:x.q,tg:{k:'cap'},at:Math.floor(land-x.T)+jit(castles[x.q.c])})})}}
+  if(S.cntN&&xp(ai)>=.6){A.cntK=A.cntK||{};for(const g of marchGroups('cap').filter(g=>g.a!==ai&&(g.n>=2||g.p>=(S.cntP??15))&&hostile(g.a,ai)&&g.t1-t>=(S.cntW??30)&&g.t1-t<=400)){const key=Math.round(g.t1);if(A.cntK[key])continue;A.cntK[key]=1;DBG.ctr++;const land=g.t1+4+Math.floor(rnd()*6);
+   freeSquads(ai,cmd).map(q=>({q,T:route(castles[q.c].x,castles[q.c].y,0,0).T})).filter(x=>t+x.T<=land+(S.cntLate??0)).sort((a,b)=>b.q.p-a.q.p).slice(0,S.cntN).forEach(x=>{DBG.ctrq++;x.q.res=true;aiq.push({q:x.q,tg:{k:'cap'},at:Math.max(t+1,Math.floor(land-x.T)+jit(castles[x.q.c]))})})}}
   return}
  if(t<A.opNext)return;
  if(m==='rush'){ // NPC の王都：開始の1分半前から、主がそれぞれ集結を立てる
@@ -853,16 +854,17 @@ function brain(ai,cmd){const A=AL[ai];
  // 慣れない同盟（lst1 など）はピンで一斉着弾、慣れた同盟は集結の時間合わせ
  if((m==='siege'||m==='stop'||m==='snipe')&&!cmd&&xp(ai)<.55&&t>=PRE&&rnd()<.5){if(pinOp(ai)){A.opNext=t+Math.floor((pins[pins.length-1].until-t))+90+Math.floor(rnd()*120);return}}
  // 止め打ち：駐屯が薄くなったのを見て（弩砲で削れた時など）集結を当てる
- if(m==='snipe'){const thin=cap.gar.length<=10||cap.gar.reduce((s,q)=>s+q.p*q.h,0)<powOn(ai)*.35;if(!thin&&rnd()<.7){A.opNext=t+20;return}
-  const ok=planOp(ai,thin?2:1,0,thin?35:90,cmd,false,0);A.opNext=t+(ok?150+Math.floor(rnd()*90):30);return}
+ // 慣れた同盟は薄くなるのを待たず、2〜3分ごとに集結を当て続ける（#25 は 34:29・37:17 に取った＝約2分50秒おき）
+ if(m==='snipe'){const vet=xp(ai)>=.6,thin=vet||cap.gar.length<=10||cap.gar.reduce((s,q)=>s+q.p*q.h,0)<powOn(ai)*.35;if(!thin&&rnd()<.7){A.opNext=t+20;return}
+  const ok=planOp(ai,vet?(S.vetK??1):thin?2:1,0,thin?35:90,cmd,false,0);A.opNext=t+(ok?(vet?110:150)+Math.floor(rnd()*(vet?60:90)):30);return}
  if(m==='siege'||m==='stop'){
-  const n=cap.gar.length;const k=m==='stop'?3:n>=12?3:n>=4?2:1;
+  const n=cap.gar.length;const k=S.vetC&&xp(ai)>=.6&&cap.own>=0?(S.vetK??1):m==='stop'?3:n>=12?3:n>=4?2:1;
   // ほかの同盟の集結が向かっていれば、その5〜10秒後に着くように合わせる（取った直後の薄いところを突く）
   let land=0;const hg=marchGroups('cap').filter(g=>g.a!==ai&&g.n>=2&&g.t1-t>=90&&g.t1-t<=420);
   if(hg.length&&rnd()<.6){land=hg[0].t1+5+Math.floor(rnd()*6);DBG.cnt++}
-  const ok=planOp(ai,k,land,(t-(A.lostT??-1e9)<180&&xp(ai)>=.6)?35:m==='stop'?60:120,cmd);if(ok)DBG.op++;
+  const vet=xp(ai)>=.6;const ok=planOp(ai,k,land,(t-(A.lostT??-1e9)<180&&vet&&A.lostLong)?35:(m==='stop'||vet&&S.vetC)?60:120,cmd);if(ok)DBG.op++;
   if(ok&&ai===ME&&!cmd){const cm=castles[A.cm];say('b',`[${AL[ME].tag}]${cm?cm.nm:'盟主'}：【集結】${atn(ok.rs)} 王都に集結お願いします（${clk(ok.L0)}着）。ほかの人は近い集結に入ってください⚔`)}
-  A.opNext=t+(ok?(m==='stop'?60:150)+Math.floor(rnd()*120):30)}}
+  A.opNext=t+(ok?(m==='stop'?60:vet&&S.vetC?90:150)+Math.floor(rnd()*(vet&&S.vetC?60:120)):30)}}
 function bestRally(ai,q){return rallies.find(r=>r.a===ai&&r.mem.length<r.max&&castles[r.lead.c].me)||rallies.find(r=>r.a===ai&&r.op&&r.mem.length<r.max)||rallies.find(r=>r.a===ai&&r.mem.length<r.max)}
 // 1部隊の動き（相手の同盟と、たこねこ操作のときの lst1 の仲間、指揮官モードで「王都を取る・守る」「守りを固める」を読んだ人）
 function aiSquad(ai,q,c,A,o){
@@ -876,6 +878,8 @@ function aiSquad(ai,q,c,A,o){
  if(S.resv&&xp(ai)>=.6&&c.capt&&t>=PRE&&A.mode!=='hold'&&A.mode!=='turtle'&&q.st==='home'&&q===squads.filter(x=>x.c===c.id).sort((x,y)=>y.p-x.p)[0])return true;
  if(t<PRE){if(S.aggr[A.id]&&A.mode!=='turtle'&&rnd()<0.004){const tg=pickCastle(ai,c);if(tg)dispatch(q,{k:'castle',id:tg.id})}return true}
  const m=A.mode;
+ // 慣れた同盟が持っている間は、1軍を城に残して反撃・取り返しに使い、駐屯や弩砲は2軍・3軍で回す【他ゲーム：守りの編成で入れ直す】【仮】
+ if(S.keep1&&xp(ai)>=.6&&(m==='hold'||m==='turtle')&&q.no===1&&cap.gar.length+o.enroute>=8)return true;
  // 王国対決：弩砲の取り合い（弩砲を持つ側が王都の相手の駐屯を削る。Falcon OP の録画で弩砲に旗が立っていた）
  if(S.mode==='duel'&&m!=='quit'&&q.h>=.7){const tgB=bals.map((b,i)=>({b,i})).filter(x=>x.b.own!==ai&&(x.b.own<0||hostile(ai,x.b.own)));
   const want=m==='hold'||m==='turtle'?(tgB.some(x=>x.b.own>=0)?.5*xp(ai)+.1:.08):m==='snipe'?.25:.18;
@@ -889,10 +893,12 @@ function aiSquad(ai,q,c,A,o){
   if(xp(ai)>=.6&&q.h>=.9&&o.enroute<Math.round(1+(S.convK??3)*xp(ai))&&rnd()<.5){dispatch(q,{k:'cap'});o.enroute++;return true}
   if(m==='turtle')return true}
  const R=bestRally(ai,q);
- if(q.st==='home'&&R&&rnd()<(castles[R.lead.c].me?0.8:0.7)&&joinRally(q,R))return true;
+ // 慣れた同盟の作戦の集結には、主の半分以上の強さの部隊（ふつうは1軍）だけが入る【仮】
+ const weakJoin=S.strongJ&&R&&R.op&&xp(ai)>=.6&&q.p<R.lead.p*S.strongJ;
+ if(q.st==='home'&&R&&!weakJoin&&rnd()<(castles[R.lead.c].me?0.8:0.7)&&joinRally(q,R))return true;
  if(o.myWar>=0&&rnd()<(o.el?0.35:0.85)){if(q.st==='home'&&c.capt&&!R&&rnd()<0.3){startRally(q,{k:'city',i:o.myWar},S.rallyWait);return true}dispatch(q,{k:'city',i:o.myWar});return true}
  // 慣れた同盟は、取られた直後は集結を待たずに手の空いた部隊をどんどん当てて取り返す【仮】
- if(S.retk&&(m==='siege'||m==='stop')&&xp(ai)>=.6&&t-(A.lostT??-1e9)<S.retk&&q.h>=.7&&rnd()<.8){DBG.solo++;dispatch(q,{k:'cap'});return true}
+ if(S.retk&&(m==='siege'||m==='stop')&&xp(ai)>=.6&&t-(A.lostT??-1e9)<S.retk&&A.lostLong&&q.h>=.7&&rnd()<.8){DBG.solo++;dispatch(q,{k:'cap'});return true}
  if(m==='siege'||m==='stop'){
   if(S.dip==='pactL'&&ai===1&&cap.own!==2)return true;
   // 相手の駐屯がいる王都にソロでは行かない（集結を待つ）。駐屯が薄く、相手の守りよりずっと強い部隊だけ単独で
@@ -1576,7 +1582,7 @@ function openCap(tab){capTab=tab||capTab;if(wasPaused===null)wasPaused=paused;
    <span>ルール</span>${sel('mode',{in:'王国内の王都戦',duel:'王国対決'},S.mode)}
    <span>100%までの時間（分）</span><input type="number" inputmode="numeric" data-cfg="tfull" value="${S.tfull}" min="30" max="480">
    <span>強さの効き方 k</span><input type="number" inputmode="decimal" step="0.1" data-cfg="k" value="${S.k}" min="1" max="3">
-   <span>2軍も出す（AI）</span>${sel('two',{0:'出さない',1:'出す'},S.two?1:0)}
+   <span>AI の2軍・3軍</span>${sel('two',{0:'出さない',1:'2軍まで',2:'3軍まで'},+S.two||0)}
 
    <span>作戦に従う割合（%）</span><input type="number" inputmode="numeric" data-cfg="obey" value="${S.obey}" min="0" max="100"><span>一斉突撃（盟主 AI）</span>${sel('autoRush',{1:'する',0:'しない'},S.autoRush?1:0)}<span>禁域の出撃カードの時間</span>${sel('cardRaw',{1:'禁域の遅さを含まない',0:'禁域の遅さを含む'},S.cardRaw?1:0)}<span>集結の待ち時間（秒）</span><input type="number" inputmode="numeric" data-cfg="rallyWait" value="${S.rallyWait}" min="60" max="600" step="60"></div></div>
   <div class="box"><h3>都市</h3><div class="cfg">
@@ -1597,7 +1603,7 @@ function openCap(tab){capTab=tab||capTab;if(wasPaused===null)wasPaused=paused;
  const pz=$('#pz');if(pz)pz.onclick=()=>{wasPaused=!wasPaused;openCap()};
  const rs=$('#rs');if(rs)rs.onclick=()=>{saveS();openTitle()};
  const rsd=$('#rsd');if(rsd)rsd.onclick=()=>{S=structuredClone(DEF);saveS();openCap('cfg')};
- el.querySelectorAll('[data-cfg]').forEach(x=>x.onchange=()=>{const k=x.dataset.cfg.split('.');let v=x.value;if(x.type==='number')v=+v;if(k[0]==='two'||k[0]==='aggr'||k[0]==='adj6'||k[0]==='autoRush'||k[0]==='cardRaw')v=v==='1';
+ el.querySelectorAll('[data-cfg]').forEach(x=>x.onchange=()=>{const k=x.dataset.cfg.split('.');let v=x.value;if(x.type==='number')v=+v;if(k[0]==='two')v=+v;else if(k[0]==='aggr'||k[0]==='adj6'||k[0]==='autoRush'||k[0]==='cardRaw')v=v==='1';
   if(k.length===2)S[k[0]][k[1]]=v;else S[k[0]]=v;saveS();if(k[0]==='role'){drawChat(true);ui()}})}
 function showResult(w){const b=`<div class="box" style="text-align:center"><h3 style="font-size:20px">${w<0?'占領した同盟なし':w===ME?`[${AL[ME].tag}] の勝ち！`:`[${AL[w].tag}] の勝ち`}</h3><div class="smallnote">${t>=PRE+DUR?'時間切れ':'占領率100%'}・${clockStr(t)}</div></div>
  <div class="box">${AL.filter(a=>a.live!==false).map((a,i)=>`<div class="rk"><b>${i+1}</b><div>[${a.tag}]<div class="bar"><i style="width:${a.pct}%;background:${a.i===ME?'#3f86e6':'#d9637f'}"></i></div></div><b class="n">${a.pct.toFixed(2)}%</b></div>`).join('')}</div>

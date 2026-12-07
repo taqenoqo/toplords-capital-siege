@@ -913,7 +913,7 @@ function drawOrd(){const el=$('#ord');el.hidden=false;const cmd=S.role==='cmd';e
   h+=`<div class="otabs" role="tablist">${[['pol','方針'],['atk','攻撃'],['mov','移動'],['tog','切替']].map(([k,l])=>`<button class="otab${ordTab===k?' on':''}" role="tab" aria-selected="${ordTab===k}" data-o="tab:${k}"><i>${TI[k]}</i>${l}</button>`).join('')}</div><div class="obody" role="tabpanel">`;
   if(ordTab==='pol')h+=`<div class="ogrid3">${['cap','turtle','raid','city','hold','free'].map(M).join('')}</div>`;
   if(ordTab==='atk'&&ordView==='decl')h+=`<div class="ost n">宣戦 残り ${3-(AL[ME].decl||0)}回</div><div class="ogrid">${cities.map((c,i)=>{const why=canDeclare(ME,i);return `<button class="obtn" data-o="d${i}" ${why?'disabled':''}><b>Lv.${c.lv} ${esc(c.n)}</b><small>${c.own>=0?'['+esc(AL[c.own].tag)+']':'持ち主なし'}${why?'・'+esc(why):''}</small></button>`}).join('')}</div><button class="obtn wide" data-o="back"><b>戻る</b></button>`;
-  else if(ordTab==='atk')h+=`<div class="ogrid">${atkBtn('op','同時集結')}${atkBtn('timed','一斉着弾')}${atkBtn('counter','反撃の集結')}<button class="obtn y" data-o="decl"><b>都市に宣戦</b>${war?`<small>${esc(war.n)}に宣戦中</small>`:''}</button></div>`;
+  else if(ordTab==='atk')h+=`<div class="ogrid">${atkBtn('timed','一斉着弾')}<button class="obtn y" data-o="decl"><b>都市に宣戦</b>${war?`<small>${esc(war.n)}に宣戦中</small>`:''}</button></div>`;
   if(ordTab==='mov')h+=`<div class="ogrid"><button class="obtn" data-o="recall"><b>全員戻る</b></button><button class="obtn" data-o="rp"><b>集結地点に集まる</b></button><button class="obtn" data-o="enter"><b>禁域に入る</b></button><button class="obtn" data-o="exit"><b>禁域を出てバリア</b></button></div>`;
   if(ordTab==='tog')h+=`<div class="ogrid3">${T('frost','フロストスターを守る')}${T('wallOff','城の守りを外す')}${T('rush','一斉突撃')}</div>`;
   h+=`</div>`}

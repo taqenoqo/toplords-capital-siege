@@ -135,7 +135,7 @@ svg{display:block}
 .obtn{min-height:50px;border-radius:8px;background:linear-gradient(#5d6c8c,#46536f);border:1px solid #8b99b8;padding:4px 7px;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:1px}
 .obtn b{font-size:13px;text-shadow:var(--o);font-weight:900}.obtn small{font-size:10px;color:#e3e8f2;line-height:1.3;font-weight:700}
 .obtn.on{background:linear-gradient(#ffd36b,#e0951a);border-color:#fff3c4}.obtn.on small{color:#3a2a05}
-.obtn.r{background:linear-gradient(#e86a55,#b8452f)}.obtn.off{filter:grayscale(.9) brightness(.72)}.ordon .strip{top:17%}.obtn.y{background:linear-gradient(#c79a2a,#9a7210)}
+.obtn.r{background:linear-gradient(#e86a55,#b8452f)}.obtn.off{filter:grayscale(.9) brightness(.72)}.ordon .strip,.sortie .strip{top:212px}.obtn.y{background:linear-gradient(#c79a2a,#9a7210)}
 .obtn.wide{width:100%;margin-top:6px;align-items:center}
 .ord .olog{font-size:11px;line-height:1.55;max-height:30vh;overflow:auto;font-weight:700}.ord .olog .y{color:#ffd36b}.ord .olog .b{color:#9fd6ff}
 .ord .onote{font-size:11px;color:#dfe4ee;margin:6px 2px;line-height:1.5;font-weight:700}
@@ -162,6 +162,30 @@ svg{display:block}
 .obody{background:#262e43;border:1px solid #6f7fa3;border-top:none;border-radius:0 0 9px 9px;padding:7px 6px 6px}
 .ogrid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
 .ogrid3 .obtn,.ogrid .obtn{min-height:46px;align-items:center;text-align:center}
+/* 同盟ピン */
+.card .hd .pbs{margin-left:auto;display:flex;gap:3px;flex:none}.card .hd .pbn{width:26px;height:30px;padding:0;display:block;background:none;border:0}.card .hd .pbn svg{width:26px;height:30px;display:block}
+.pinband{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 152px);z-index:6;width:min(330px,88vw);display:flex;align-items:center;gap:8px;background:linear-gradient(#f4f8fd,#dfe8f3);color:#333;border:1.5px solid #9fb0c6;border-radius:5px;padding:6px 8px;box-shadow:0 2px 6px rgba(0,0,0,.3);font-size:12.5px;line-height:1.45;font-weight:700}
+.pinband i{width:34px;height:34px;flex:none}.pinband i svg{width:34px;height:34px}.pinband span{flex:1}.pinband b{font-weight:900}.pinband button{width:26px;height:26px;flex:none;padding:0;background:none;border:0}.pinband button svg{width:26px;height:26px}
+.pinw{position:fixed;inset:0;z-index:8;background:rgba(10,14,24,.55);display:grid;place-items:center}
+.pinbox{width:min(360px,94vw);background:#57a7bf;border:2px solid #2f7c95;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.5);padding:0 7px 10px;color:#333}
+.pinbox .pnh{position:relative;text-align:center;color:#fff;font-size:19px;font-weight:900;text-shadow:var(--o);padding:8px 0 6px}
+.pinbox .px{position:absolute;right:2px;top:5px;width:30px;height:30px;padding:3px;background:none;border:0}.pinbox .px svg{width:24px;height:24px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+.ptabs{display:flex;gap:2px}.ptabs button{flex:1;height:30px;border-radius:7px 7px 0 0;background:#3f7f97;color:#fff;font-weight:800;font-size:14px;border:0;text-shadow:var(--o)}.ptabs button.on{background:#e9e4e4;color:#333;text-shadow:none}
+.pbody{background:#f3efee;border-radius:0 0 8px 8px;padding:6px 8px 8px}
+.pxy{text-align:center;font-size:12px;font-weight:800;color:#333}
+.pnm{width:100%;box-sizing:border-box;height:30px;margin:3px 0 6px;background:#b5afae;border:1.5px solid #8f8a8a;border-radius:2px;padding:0 8px;font-weight:700;font-size:14px;font-family:inherit;color:#333}
+.pr45{display:flex;align-items:center;gap:8px;background:none;border:0;padding:2px 0 6px;font-size:13px;font-weight:800;color:#333}.pr45 i{width:20px;height:20px;border-radius:3px;background:#d8d3d3;border:1.5px solid #b0aaaa;font-style:normal;display:grid;place-items:center;color:#2a8a3a;font-weight:900}
+.picons{display:grid;grid-template-columns:repeat(5,1fr);gap:5px 7px}
+.pic{height:32px;border-radius:3px;background:#b9b1b0;border:2px solid transparent;padding:0;display:grid;place-items:center}.pic svg{width:28px;height:28px}
+.pic.on{border-color:#ffd21f;box-shadow:0 0 0 2px #f39a1a,0 0 8px #ffd21f}
+.pset{background:#fbf6f6;border-radius:4px;margin-top:8px;padding:6px 8px 4px;border:1px solid #e4dede}
+.pmode{display:flex;border:1px solid #cfc9c9}.pmode button{flex:1;height:28px;background:#ccd2d4;border:0;font-weight:800;font-size:13px;color:#333}.pmode button.on{background:#fff}
+.drums{display:flex;justify-content:center;gap:24px;margin-top:4px;touch-action:none}
+.dcol{width:84px;display:flex;flex-direction:column;align-items:center}
+.dcol .dl{font-size:13px;color:#666;font-weight:700;margin-bottom:2px}
+.dcol .dv{width:100%;height:26px;background:none;border:0;font-size:13px;color:#555;font-weight:800;padding:0}
+.dcol .ds{width:100%;height:30px;line-height:30px;text-align:center;background:#bfe27f;font-size:15px;font-weight:900;color:#333}
+.pok{display:block;margin:10px auto 0;width:120px;height:40px;border-radius:7px;background:linear-gradient(#5fd6ea,#2aa6c4);border:2px solid #d8f7ff;color:#fff;font-size:19px;font-weight:900;text-shadow:var(--o);box-shadow:0 3px 0 #1f7f98}
 /* 所持品 */
 .screen.bag .bdy{background:#fbf3f3;color:#222}
 .bagres{float:right;margin-top:3px}
@@ -269,6 +293,8 @@ svg{display:block}
 </style>
 <div class="ring" id="ring" hidden></div>
 <div class="relo" id="relo" hidden></div>
+<div class="pinband" id="pinband" hidden><i id="pinbi"></i><span id="pinbt"></span><button id="pinbX" aria-label="閉じる"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#9aa3b5"/><path d="M6.5 6.5 L13.5 13.5 M13.5 6.5 L6.5 13.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
+<div class="pinw" id="pinw" hidden></div>
 
 <style>
 /* 出撃 */
@@ -452,7 +478,7 @@ const sol=p=>Math.round(p*165);
 
 /* ================= 盤を作る ================= */
 function build(){
- t=0;acc=0;over=false;castles=[];squads=[];rallies=[];fx=[];chatL=[];occ=new Map();scoutUntil=0;ap=100;items={up:5,sp:6,sp2:3,sh:3,al:10};rp=null;ruins=[];
+ t=0;acc=0;over=false;castles=[];squads=[];rallies=[];fx=[];chatL=[];occ=new Map();scoutUntil=0;ap=100;items={up:5,sp:6,sp2:3,sh:3,al:10};rp=null;ruins=[];pins=[];pinLast=null;
  stats={kill:0,lost:0,garS:0,caps:0};
  AL.forEach(a=>{a.pct=0;a.holdS=0});
  cap={own:-1,gar:[],npc:Array.from({length:S.npcN},()=>({p:S.npcP*(.85+.3*rnd()),h:1})),con:AL.map(()=>0),fightT:-99};
@@ -505,7 +531,7 @@ function tgtXY(tg){if(tg.k==='cap')return [0,0];if(tg.k==='city')return [cities[
 function send(q,tg,from){const [fx0,fy0]=from||[castles[q.c].x,castles[q.c].y];const [x1,y1]=tg.k==='castle'?tgtXY(tg):tgtXY(tg);
  const r=route(fx0,fy0,x1,y1);q.st='march';q.tg=tg;q.rt=r;q.t0=t;q.t1=t+r.T;q.from=[fx0,fy0];q.recallAt=0;
  // 他人の城を攻撃すると「戦意高揚」：しばらくバリアを張れない【確認：画面「効果期間中、バリアを展開できないが、与ダメージが1%アップする」】。バリア中に攻撃すればバリアは外れる【推測】
- if(tg.k==='castle'&&castles[tg.id].a!==q.a)feverOn(castles[q.c])}
+ if(tg.k==='castle'&&castles[tg.id].a!==q.a)feverOn(castles[q.c]);if(pins.length)pinSent(q,tg)}
 function feverOn(hc){hc.feverUntil=t+S.fever;if(hc.shieldUntil>t){hc.shieldUntil=0;if(hc.me)strip('攻撃・偵察をしたのでバリアが外れました')}}
 function goHome(q,from){const c=castles[q.c];const p=from||posOf(q);const r=route(p[0],p[1],c.x,c.y);q.st='ret';q.tg=null;q.rt=r;q.t0=t;q.t1=t+r.T;q.rally=null}
 function removeGar(q){[cap,...bals,...cities,...castles].forEach(o=>{const i=o.gar.indexOf(q);if(i>=0)o.gar.splice(i,1)})}
@@ -662,7 +688,7 @@ function tick(){
  // 集結：5分待つ。満員（5部隊がそろった）ならすぐ出る【単一 HQ】
  rallies.slice().forEach(r=>{if(t>=r.launch||(!r.hold&&r.mem.length>=r.max&&r.mem.every(q=>q.st==='wait')))launchRally(r)});
  // 時刻を決めた出撃（着弾合わせ・集結の後に入る守り・一斉着弾）
- aiq=aiq.filter(e=>{if(t<e.at)return true;const q=e.q;q.res=false;if(q.st==='home'&&q.h>=.5&&(castles[q.c].on||castles[q.c].me))send(q,e.tg);return false});
+ pinTick();aiq=aiq.filter(e=>{if(t<e.at)return true;const q=e.q;q.res=false;if(q.pin&&!pins.some(p=>p.id===q.pin))q.pin=null;if(q.st==='home'&&q.h>=.5&&(castles[q.c].on||castles[q.c].me))send(q,e.tg);return false});
  // 一斉突撃：宣戦した同盟のオフラインの人から1部隊ずつ、5分ごと【確認：HQ・TLI 都市】
  if(t%300===0)cities.forEach((c,i)=>{if(!c.war||t<c.prot)return;const a=c.war.a;if(!(a===ME&&S.role==='cmd'?ord.rush:S.autoRush))return;
   castles.filter(x=>x.a===a&&!x.on&&!x.me).forEach(x=>{const q=squads.find(s=>s.c===x.id&&s.st==='home'&&s.h>=.6);if(q){DBG.rush++;send(q,{k:'city',i})}})});
@@ -899,7 +925,7 @@ function openOrd(){ordOpen=true;document.body.classList.add('ordon');ordView='ma
 function closeOrd(){ordOpen=false;document.body.classList.remove('ordon');$('#ord').hidden=true}
 function ordStat(){const L=castles.filter(c=>c.a===ME);const on=L.filter(c=>c.on);const fol=on.filter(c=>(c.mo||'free')===ord.main).length;const fc=cities[0];
  const inc=marchGroups('cap').filter(g=>g.a!==ME&&g.n>=2&&hostile(g.a,ME));
- return `オンライン ${on.length}/${L.length}・作戦どおり ${fol}<br>王都 ${cap.own>=0?'['+esc(AL[cap.own].tag)+'] '+cap.gar.length+'/30':'持ち主なし'}${inc.length?`・向かう集結 ${inc.length}（最初 ${hms(inc[0].t1-t)}）`:''}<br>${esc(fc.n)} ${fc.own===ME?`${fc.gar.length}/${S.cityGar}・耐久 ${Math.max(0,Math.round(fc.dur/S.cityDur*100))}%${fc.war?'・宣戦された':''}`:'なし'}・攻撃資格 ${eligible(ME)?'あり':'なし'}`}
+ return `オンライン ${on.length}/${L.length}・作戦どおり ${fol}<br>王都 ${cap.own>=0?'['+esc(AL[cap.own].tag)+'] '+cap.gar.length+'/30':'持ち主なし'}${inc.length?`・向かう集結 ${inc.length}（最初 ${hms(inc[0].t1-t)}）`:''}<br>${esc(fc.n)} ${fc.own===ME?`${fc.gar.length}/${S.cityGar}・耐久 ${Math.max(0,Math.round(fc.dur/S.cityDur*100))}%${fc.war?'・宣戦された':''}`:'なし'}・攻撃資格 ${eligible(ME)?'あり':'なし'}${pinLine()}`}
 let ordTab='pol';
 function chatLine([c,x]){const k=x.indexOf('：');const nm=k>0&&k<30?x.slice(0,k+1):'';return `<div class="cl ${c}">${nm?`<span class="nm">${esc(nm)}</span>`:''}<span class="tx">${esc(nm?x.slice(k+1):x)}</span></div>`}
 function updOlog(){const L=$('#olog');if(!L)return;const atB=L.scrollTop+L.clientHeight>=L.scrollHeight-24;L.innerHTML=chatL.slice(-40).map(chatLine).join('');if(atB)L.scrollTop=L.scrollHeight}
@@ -913,7 +939,7 @@ function drawOrd(){const el=$('#ord');el.hidden=false;const cmd=S.role==='cmd';e
   h+=`<div class="otabs" role="tablist">${[['pol','方針'],['atk','攻撃'],['mov','移動'],['tog','切替']].map(([k,l])=>`<button class="otab${ordTab===k?' on':''}" role="tab" aria-selected="${ordTab===k}" data-o="tab:${k}"><i>${TI[k]}</i>${l}</button>`).join('')}</div><div class="obody" role="tabpanel">`;
   if(ordTab==='pol')h+=`<div class="ogrid3">${['cap','turtle','raid','city','hold','free'].map(M).join('')}</div>`;
   if(ordTab==='atk'&&ordView==='decl')h+=`<div class="ost n">宣戦 残り ${3-(AL[ME].decl||0)}回</div><div class="ogrid">${cities.map((c,i)=>{const why=canDeclare(ME,i);return `<button class="obtn" data-o="d${i}" ${why?'disabled':''}><b>Lv.${c.lv} ${esc(c.n)}</b><small>${c.own>=0?'['+esc(AL[c.own].tag)+']':'持ち主なし'}${why?'・'+esc(why):''}</small></button>`}).join('')}</div><button class="obtn wide" data-o="back"><b>戻る</b></button>`;
-  else if(ordTab==='atk')h+=`<div class="ogrid">${atkBtn('timed','一斉着弾')}<button class="obtn y" data-o="decl"><b>都市に宣戦</b>${war?`<small>${esc(war.n)}に宣戦中</small>`:''}</button></div>`;
+  else if(ordTab==='atk')h+=`<div class="ogrid"><button class="obtn r" data-o="pin"><b>一斉着弾</b></button><button class="obtn y" data-o="decl"><b>都市に宣戦</b>${war?`<small>${esc(war.n)}に宣戦中</small>`:''}</button></div>`;
   if(ordTab==='mov')h+=`<div class="ogrid"><button class="obtn" data-o="recall"><b>全員戻る</b></button><button class="obtn" data-o="rp"><b>集結地点に集まる</b></button><button class="obtn" data-o="enter"><b>禁域に入る</b></button><button class="obtn" data-o="exit"><b>禁域を出てバリア</b></button></div>`;
   if(ordTab==='tog')h+=`<div class="ogrid3">${T('frost','フロストスターを守る')}${T('wallOff','城の守りを外す')}${T('rush','一斉突撃')}</div>`;
   h+=`</div>`}
@@ -940,6 +966,7 @@ function ordDo(o){
  if(o==='t:rush'){ord.rush=!ord.rush;cmdSay(ord.rush?'【一斉突撃】都市への一斉突撃いきます⚔ 5分ごとに順番に出すので、オフラインの人の部隊もお借りします':'【一斉突撃】一斉突撃はいったん止めます',ord.rush?'city':'g');drawOrd();return}
  if(o==='op'){cmdOp();drawOrd();return}
  if(o==='timed'){cmdTimed();drawOrd();return}
+ if(o==='pin'){closeOrd();openPin({k:'cap'});return}
  if(o==='counter'){cmdCounter();drawOrd();return}
  if(o==='rp'){if(!rp){strip('集結地点がありません');return}pushOne('rp');cmdSay(`【集結地点】集結地点（${rp.k==='cap'?'王都':rp.k==='city'?cities[rp.i].n:`X:${CAPXY.x+rp.x} Y:${CAPXY.y+rp.y}`}）に集まってください📍 部隊を全部城に戻してから同盟移転で！`,'mov');drawOrd();ui();return}
  if(o==='recall'||o==='enter'||o==='exit'){pushOne(o);if(o==='recall')setMain('hold');cmdSay({recall:'【撤収】全員いったん城へ戻ってください！集結・駐屯も解除で、次の指示まで待機です',enter:'【禁域】王都禁域に入ってください！部隊を全部城に戻してから移転で。禁域の中はバリアが張れないので気をつけて🙏',exit:'【退避】禁域から出てバリアを張ってください🛡 戦意高揚中の人は切れてから'}[o],{recall:'ret',enter:'mov',exit:'bar'}[o]);drawOrd();ui();return}}
@@ -1150,7 +1177,7 @@ function render(){if(!W)return;drawGround();
  NAMES=[];objs.sort((a,b)=>a[0]-b[0]).forEach(o=>o[1]());
  // 名前は城の絵の上に重ねて描く（下の城の絵に隠れないように）
  NAMES.forEach(drawPlate);
- drawRP();drawMarches();drawBoard();drawFx();
+ drawRP();drawMarches();drawPins();drawBoard();drawFx();
  if(relo.on){const X=sx(relo.x),Y=sy(relo.y),T=cam.T;G.strokeStyle=relo.ok?'#8ff03a':'#ff6a5a';G.lineWidth=3;G.lineJoin='round';G.beginPath();G.moveTo(X,Y-T*1.6*K);G.lineTo(X+T*1.6,Y);G.lineTo(X,Y+T*1.6*K);G.lineTo(X-T*1.6,Y);G.closePath();G.stroke();G.lineJoin='miter'}
  if(sel&&sel.k){const p=selXY();if(p){G.strokeStyle='rgba(255,255,255,.9)';G.lineWidth=2;G.setLineDash([6,5]);G.beginPath();const rr0=sel.k==='cap'?S.capR+.8:sel.k==='city'?3.4:2;G.ellipse(sx(p[0]),sy(p[1]),cam.T*rr0,cam.T*rr0*K,0,0,7);G.stroke();G.setLineDash([])}}}
 
@@ -1172,6 +1199,10 @@ const ICON={ff:'<svg viewBox="0 0 20 20"><path d="M3 4 L10 10 L3 16Z M10 4 L17 1
  rpset:'<svg viewBox="0 0 40 40"><path d="M8 9 Q20 6 32 9 L31.2 23 Q28 31 20 36.5 Q12 31 8.8 23Z" fill="#9b6ae8" stroke="#5a2fa8" stroke-width="1.6" stroke-linejoin="round"/><path d="M10.5 11 Q20 8.8 29.5 11 L28.9 22.4 Q26.3 29 20 33.6 Q13.7 29 11.1 22.4Z" fill="#8150d6"/><rect x="5" y="5.5" width="30" height="4.6" rx="2.3" fill="#b98ef8" stroke="#5a2fa8" stroke-width="1.3"/><circle cx="5.6" cy="7.8" r="2.4" fill="#b98ef8" stroke="#5a2fa8" stroke-width="1.2"/><circle cx="34.4" cy="7.8" r="2.4" fill="#b98ef8" stroke="#5a2fa8" stroke-width="1.2"/><path d="M13.5 23.5 V15.8 L16.8 18.8 L20 14.6 L23.2 18.8 L26.5 15.8 V23.5Z M13.5 25 H26.5 V27 H13.5Z" fill="#4c1d93"/></svg>',
  mv:'<svg viewBox="0 0 40 40"><path d="M3 27 L18 19.5 L33 27 L18 34.5Z" fill="#7ee04a" stroke="#2f7a1a" stroke-width="1.4" stroke-linejoin="round"/><path d="M3 27 V29.6 L18 37.1 V34.5Z" fill="#3f9e24" stroke="#2f7a1a" stroke-width="1.1" stroke-linejoin="round"/><path d="M33 27 V29.6 L18 37.1 V34.5Z" fill="#2f8a1c" stroke="#2f7a1a" stroke-width="1.1" stroke-linejoin="round"/><path d="M14.6 24.6 L9.2 17.4 H13.4 Q14.4 8.4 23 5.6 Q31.6 3.6 36.2 10.4 Q31.4 7.6 26.4 9.6 Q21.4 11.8 21.2 17.4 H25.4Z" fill="#6fdc3c" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M23.4 6.6 Q30.6 5 34.4 9.2" stroke="#b8ff8a" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>',
  shr:'<svg viewBox="0 0 20 20"><g fill="#fff"><circle cx="14" cy="5" r="2.6"/><circle cx="6" cy="10" r="2.6"/><circle cx="14" cy="15" r="2.6"/></g><path d="M14 5 L6 10 L14 15" stroke="#fff" stroke-width="1.6" fill="none"/></svg>',
+ x:'<svg viewBox="0 0 20 20"><path d="M4 4 L16 16 M16 4 L4 16" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg>',
+ pinb:'<svg viewBox="0 0 26 30"><path d="M2 2 H24 V21 L13 28 L2 21Z" fill="#3fbfd2" stroke="#1b8aa0" stroke-width="1.4" stroke-linejoin="round"/><path d="M7 7 H19 V19 L13 16 L7 19Z" fill="#fff"/><path d="M13 9.2 L14.2 11.6 L16.8 11.9 L14.9 13.6 L15.4 16.1 L13 14.9 L10.6 16.1 L11.1 13.6 L9.2 11.9 L11.8 11.6Z" fill="#1fa3b8"/></svg>',
+ shrb:'<svg viewBox="0 0 26 30"><path d="M2 2 H24 V21 L13 28 L2 21Z" fill="#3fbfd2" stroke="#1b8aa0" stroke-width="1.4" stroke-linejoin="round"/><g fill="#fff"><circle cx="17" cy="8" r="2.6"/><circle cx="9" cy="13" r="2.6"/><circle cx="17" cy="18" r="2.6"/></g><path d="M17 8 L9 13 L17 18" stroke="#fff" stroke-width="1.8" fill="none"/></svg>',
+ starb:'<svg viewBox="0 0 26 30"><path d="M2 2 H24 V21 L13 28 L2 21Z" fill="#3fbfd2" stroke="#1b8aa0" stroke-width="1.4" stroke-linejoin="round"/><path d="M13 6 L15.2 10.6 L20.2 11.2 L16.5 14.6 L17.5 19.6 L13 17.1 L8.5 19.6 L9.5 14.6 L5.8 11.2 L10.8 10.6Z" fill="#fff"/></svg>',
  tp:'<svg viewBox="0 0 30 30"><path d="M5 22 L15 5 L25 22Z" fill="#7a5fd0" stroke="#fff" stroke-width="2"/><circle cx="15" cy="16" r="4" fill="#fff"/></svg>'};
 function stLabel(q){return q.st==='march'?((q.tg?.k==='cap'&&cap.own===q.a)||(q.tg?.k==='city'&&cities[q.tg.i].own===q.a)||(q.tg?.k==='castle'&&castles[q.tg.id].a===q.a)?'増援':q.grp?'集結攻撃':'出撃'):q.st==='ret'?'帰還中':q.st==='gar'?'増援中':q.st==='wait'?'集結中':q.st==='join'?'集結に参加':''}
 function tgLabel(q){if(!q.tg)return castles[q.c].me?'自分の城':'';const tg=q.tg;if(tg.k==='cap')return q.st==='gar'?'Lv.7 王都':`X:${CAPXY.x} Y:${CAPXY.y}`;if(tg.k==='bal')return bals[tg.i].n;if(tg.k==='city'){const ct=cities[tg.i];return q.st==='gar'?`Lv.${ct.lv} ${ct.n}`:`X:${CAPXY.x+ct.x} Y:${CAPXY.y+ct.y}`}const c=castles[tg.id];return q.st==='gar'?`${c.nm}の城`:`X:${CAPXY.x+c.x} Y:${CAPXY.y+c.y}`}
@@ -1188,7 +1219,7 @@ function ui(){
   const btn=q.st==='gar'?ICON.back:q.st==='wait'?ICON.eye:ICON.ff;
   h+=`<div class="row"><span class="face">${FACE('#3a4556',q.no===1?'#7a4fd0':q.no===2?'#3f7fd8':'#2f9d4c')}</span><span class="tx o">${stLabel(q)} <span class="n">${tgLabel(q)}</span><small>第${q.no}部隊 ${fmtM(q.p*q.h)}</small><span class="tbar"><i class="${cls}" style="width:${Math.max(0,Math.min(1,f))*100}%"></i><span class="n">${lab}</span></span></span><button class="hexb" data-sq="${q.id}" aria-label="${q.st==='gar'?'撤退':q.st==='wait'?'集結情報':'加速'}">${btn}</button></div>`});
  $('#stat').innerHTML=h;
- $('#ap').textContent=ap;
+ $('#ap').textContent=ap;pinBand();
  $('#capClock').textContent=t<PRE?hms(PRE-t):hms(PRE+DUR-t);
  const fighting=t>=PRE&&t-cap.fightT<25;if(fighting&&!wasFight)contestUntil=performance.now()+6000;wasFight=fighting;
  const cOpen=fighting&&performance.now()<contestUntil;$('#contest').hidden=!cOpen;$('#contestTab').hidden=!fighting||cOpen;
@@ -1227,10 +1258,10 @@ function selXY(){if(!sel)return null;if(sel.k==='cap')return [0,0];if(sel.k==='b
 function closeCard(){sel=null;$('#ring').hidden=true;$('#ring').innerHTML=''}
 function rb(cls,act,icon,lab){return `<button class="rb ${cls}" data-act="${act}" aria-label="${lab}">${icon}</button>`}
 function openCard(s){sel=s;relo.on=false;$('#relo').hidden=true;const p=selXY();const X=sx(p[0]),Y=sy(p[1]);let hd='',bd='',btn='';
- const sh=`<span class="sh"><i>${ICON.shield.replace('#fff','#fff')}</i></span>`;
+ const sh=`<span class="sh"><i>${ICON.shield.replace('#fff','#fff')}</i></span>`;const pb=`<span class="pbs"><button class="pbn" data-act="pin" aria-label="同盟ピン">${ICON.pinb}</button><span class="pbn">${ICON.shrb}</span><span class="pbn">${ICON.starb}</span></span>`;
  if(s.k==='cap'){
   const ownT=cap.own>=0?`[${AL[cap.own].tag}]`:'なし';
-  hd=`<span class="i">i</span>#133 Lv.7 王都<span class="sh"><i>${ICON.shield}</i></span>`;
+  hd=`<span class="i">i</span>#133 Lv.7 王都${pb}`;
   bd=`<div class="bd"><div class="kv"><span>状態</span><span>${t<PRE?'保護中':t-cap.fightT<25?'争奪中':'占領中'}</span></div><div class="kv"><span>占領同盟</span><span>${esc(ownT)}</span></div><div class="kv"><span>lst1 の攻撃資格</span><span>${eligible(ME)?'あり':'なし'}</span></div><div class="kv"><span>駐屯部隊</span><span class="n">${cap.own>=0?cap.gar.length:cap.npc.filter(d=>d.h>.02).length}/30</span></div>
    <div class="pcts">${AL.map(a=>`<div class="pc"><span>${a.tag}</span><span class="bar"><i style="width:${a.pct}%;background:${a.i===ME?'#3f86e6':'#d9637f'}"></i></span><span>${a.pct.toFixed(2)}%</span></div>`).join('')}</div></div>`;
   if(t>=PRE&&eligible(ME)){if(cap.own===ME)btn=rb('g','reinf',ICON.shield,'増援')+rb('r','rally',ICON.flag,'集結');
@@ -1238,7 +1269,7 @@ function openCard(s){sel=s;relo.on=false;$('#relo').hidden=true;const p=selXY();
    else if(S.dip==='pactL'&&cap.own===1&&!cap.gar.length)btn=rb('b','atk',ICON.shield,'入る')}
   btn+=rb('p','rpset',ICON.rpflag,'集結地点');
  }else if(s.k==='bal'){const b=bals[s.i];
-  hd=`<span class="i">i</span>${b.n}<span class="sh"><i>${ICON.shield}</i></span>`;
+  hd=`<span class="i">i</span>${b.n}${pb}`;
   if(S.mode!=='duel'){bd=`<div class="gray">「王国侵入」がまもなく開始</div><div class="note">侵入者に対抗するために造られた弩砲。この強力な兵器を、敵に明け渡すわけにはいきません！<br>王国同士の熾烈な戦いがまもなく始まります！力を合わせて敵に立ち向かいましょう！</div>`}
   else{bd=`<div class="bd"><div class="kv"><span>占領同盟</span><span>${b.own>=0?'['+AL[b.own].tag+']':'なし'}</span></div><div class="kv"><span>駐屯部隊</span><span class="n">${b.own>=0?b.gar.length:b.npc.filter(d=>d.h>.02).length}/20</span></div></div>`;
    if(t>=PRE&&eligible(ME)){if(b.own===ME)btn=rb('g','reinf',ICON.shield,'増援');else if(b.own<0||hostile(ME,b.own))btn=rb('r','atk',ICON.sword,'攻撃')+rb('r','rally',ICON.flag,'集結')}}
@@ -1250,7 +1281,7 @@ function openCard(s){sel=s;relo.on=false;$('#relo').hidden=true;const p=selXY();
   hd=`<span class="i">i</span>廃墟`;
   bd=`<div class="bd"><div class="kv"><span>元の城</span><span>[${esc(AL[r.a].tag)}]${esc(r.nm)}</span></div><div class="kv"><span>消えるまで</span><span class="n">${hms(r.until-t)}</span></div></div>`;
  }else if(s.k==='city'){const c=cities[s.i];const war=c.war&&t<c.war.until;
-  hd=`<span class="i">i</span>Lv.${c.lv} ${esc(c.n)}${c.prot>t?`<span class="sh"><i>${ICON.shield}</i></span>`:''}`;
+  hd=`<span class="i">i</span>Lv.${c.lv} ${esc(c.n)}${pb}`;
   bd=`<div class="bd"><div class="kv"><span>持ち主</span><span>${c.own>=0?'['+esc(AL[c.own].tag)+']':'なし'}</span></div><div class="kv"><span>耐久</span><span class="n">${Math.max(0,Math.round(c.dur)).toLocaleString()}/${S.cityDur.toLocaleString()}</span></div><div class="kv"><span>駐屯部隊</span><span class="n">${c.gar.length}/${S.cityGar}</span></div><div class="kv"><span>宣戦</span><span>${war?'['+esc(AL[c.war.a].tag)+'] 残り '+hms(c.war.until-t):'なし'}</span></div>${c.prot>t?`<div class="kv"><span>保護</span><span class="n">${hms(c.prot-t)}</span></div>`:''}<div class="kv"><span>王都の隣</span><span>${c.lv===6?'はい':'いいえ'}</span></div></div>`;
   if(c.own===ME)btn=rb('g','reinf',ICON.shield,'増援')+rb('p','rpset',ICON.rpflag,'集結地点');
   else if(war&&c.war.a===ME&&t>=c.prot)btn=rb('r','atk',ICON.sword,'攻撃')+rb('r','rally',ICON.flag,'集結')+rb('r','scout',ICON.hood,'偵察');
@@ -1260,7 +1291,7 @@ function openCard(s){sel=s;relo.on=false;$('#relo').hidden=true;const p=selXY();
   bd=`<div class="bd"><div class="kv"><span>目標</span><span class="n">${esc(tgLabel(q)||'自分の城')}</span></div><div class="kv"><span>残り時間</span><span class="n">${hms(q.t1-t)}</span></div><div class="kv"><span>兵</span><span class="n">${Math.round(q.max*q.h).toLocaleString()}/${q.max.toLocaleString()}</span></div></div>`;
   btn=rb('b','speed',ICON.ff,'加速')+((q.st==='march'||q.st==='join')&&!q.grp?rb('b','recall',ICON.back,'撤収'):'');
  }else{const c=castles[s.id];
-  hd=`<span class="ava" style="width:40px;height:40px;border-radius:6px;overflow:hidden;border:2px solid #9aa3b5;flex:none">${FACE('#8a93a8',c.a===ME?'#3f7fd8':'#c4332a')}</span><span><span style="font-size:12px;color:#5d6577">#${c.rank}</span> [${esc(AL[c.a].tag)}]${esc(c.nm)}</span>`;
+  hd=`<span class="ava" style="width:40px;height:40px;border-radius:6px;overflow:hidden;border:2px solid #9aa3b5;flex:none">${FACE('#8a93a8',c.a===ME?'#3f7fd8':'#c4332a')}</span><span><span style="font-size:12px;color:#5d6577">#${c.rank}</span> [${esc(AL[c.a].tag)}]${esc(c.nm)}</span>${pb}`;
   bd=`<div class="bd"><div class="kv"><span>1軍パワー</span><span class="n">${c.p.toFixed(1)}M</span></div><div class="kv"><span>城Lv</span><span class="n">${c.lv}</span></div><div class="kv"><span>同盟</span><span>[${esc(AL[c.a].tag)}]</span></div><div class="kv"><span>座標</span><span class="n">X:${CAPXY.x+c.x} Y:${CAPXY.y+c.y}</span></div>${c.me||c.dur<S.durMax?`<div class="kv"><span>耐久</span><span class="n">${Math.max(0,Math.round(c.dur)).toLocaleString()}/${S.durMax.toLocaleString()}${c.burnT>t?' 炎上中':''}</span></div>`:''}${shielded(c)?`<div class="kv"><span>バリア</span><span class="n">${c.me?hms(c.shieldUntil-t):'展開中'}</span></div>`:''}${c.me&&fever(c)?`<div class="kv"><span>戦意高揚</span><span class="n">${hms(c.feverUntil-t)}</span></div>`:''}</div>${c.me?'':'<div class="like">いいね <i>♥</i></div>'}`;
   if(c.gar.length)bd+=`<div class="gray">援軍 ${c.gar.length}/${S.castleGar}${c.gar.some(q=>castles[q.c].me)?'（たこねこ）':''}</div>`;
   if(c.me)btn=rb('b','shield',ICON.shield,'バリア');
@@ -1274,6 +1305,7 @@ function openCard(s){sel=s;relo.on=false;$('#relo').hidden=true;const p=selXY();
  render()}
 $('#ring').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act;const s=sel;
  const tg=s.k==='cap'?{k:'cap'}:s.k==='bal'?{k:'bal',i:s.i}:s.k==='city'?{k:'city',i:s.i}:{k:'castle',id:s.id};
+ if(act==='pin'){closeCard();openPin(tg);return}
  if(act==='rpgo'){closeCard();useRP();return}
  if(act==='rpset'){closeCard();if(s.k==='cap')setRP(0,0,'cap');else{const c=cities[s.i];setRP(c.x,c.y,'city',s.i)}return}
  if(act==='rpdel'){closeCard();rp=null;pend=pend.filter(p=>p.k!=='rp');strip('集結地点を解除しました');render();return}
@@ -1324,7 +1356,7 @@ function go(cost){const s=sortie;if(!s)return;const q=s.q;
   if(!joinRally(q,r)){strip('集結の出発に間に合いません');return}strip(`${castles[r.lead.c].nm}によって発令された集結に参加しました`);closeSortie();ui();return}
  if(ap<cost){strip('行動力が足りません');return}
  ap-=cost;if(s.act==='rally'){startRally(q,s.tg,s.wait);strip('集結を始めました')}
- else{const re=q.st==='ret';send(q,s.tg,re?posOf(q):null);if(s.act==='reinf'&&s.tg.k==='cap')strip('同盟員を支援しました');else if(s.act==='reinf'&&s.tg.k==='city')strip(`${cities[s.tg.i].n}に増援を送りました`);else if(re)strip('その場から再出撃しました');
+ else{const re=q.st==='ret';q.hand=true;send(q,s.tg,re?posOf(q):null);q.hand=false;if(s.act==='reinf'&&s.tg.k==='cap')strip('同盟員を支援しました');else if(s.act==='reinf'&&s.tg.k==='city')strip(`${cities[s.tg.i].n}に増援を送りました`);else if(re)strip('その場から再出撃しました');
   if(s.tg.k==='castle'&&castles[s.tg.id].a!==q.a)aiEvade(castles[s.tg.id],q);if(s.act==='reinf'&&s.tg.k==='castle')strip(`${castles[s.tg.id].nm}の城へ援軍を出しました`)}
  closeSortie();ui()}
 /* ---- 転移 ---- */
@@ -1346,6 +1378,76 @@ function screen(title,tabs,cur,body,foot){const el=$('#scr');el.hidden=false;el.
  el.innerHTML=`<div class="tt">${title}</div>${tabs?`<div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${k===cur}">${l}</button>`).join('')}</div>`:''}<div class="bdy">${body}</div><div class="ft"><button class="back" id="scrX" aria-label="戻る">${BACK}</button><span>${foot||''}</span></div>`;
  $('#scrX').onclick=()=>{el.hidden=true;wasPaused!==null&&(paused=wasPaused);wasPaused=null}}
 let wasPaused=null,capTab='rank';
+const PINI=['<svg viewBox="0 0 40 40"><g stroke="#6a0c0c" stroke-width="1.4" stroke-linejoin="round"><path d="M7 5 L11 5 L30 26 L27 29Z" fill="#f04a3c"/><path d="M33 5 L29 5 L10 26 L13 29Z" fill="#f04a3c"/><path d="M24 27 L29 22 L31 24 L26 29Z M16 27 L11 22 L9 24 L14 29Z" fill="#ffcf4a"/><path d="M27 29 L32 34 L34 32 L29 27Z M13 29 L8 34 L6 32 L11 27Z" fill="#ffcf4a"/></g></svg>','<svg viewBox="0 0 40 40"><path d="M17 17 L31 33 L34 30 L20 14Z" fill="#c07a2a" stroke="#6a3a10" stroke-width="1.4" stroke-linejoin="round"/><path d="M6 13 L16 3 L24 11 L20 15 L17 12 L10 19Z" fill="#ffb23a" stroke="#7a4a10" stroke-width="1.4" stroke-linejoin="round"/></svg>','<svg viewBox="0 0 40 40"><polygon points="20.0,4.0 23.0,8.9 28.0,6.1 28.1,11.9 33.9,12.0 31.1,17.0 36.0,20.0 31.1,23.0 33.9,28.0 28.1,28.1 28.0,33.9 23.0,31.1 20.0,36.0 17.0,31.1 12.0,33.9 11.9,28.1 6.1,28.0 8.9,23.0 4.0,20.0 8.9,17.0 6.1,12.0 11.9,11.9 12.0,6.1 17.0,8.9" fill="#ffb02a" stroke="#b8650a" stroke-width="1.3" stroke-linejoin="round"/><circle cx="20" cy="20" r="8" fill="#ffd34a"/></svg>','<svg viewBox="0 0 40 40"><polygon points="20.0,3.0 23.5,16.5 37.0,20.0 23.5,23.5 20.0,37.0 16.5,23.5 3.0,20.0 16.5,16.5" fill="#ffe23a" stroke="#c49a0a" stroke-width="1.3" stroke-linejoin="round"/></svg>','<svg viewBox="0 0 40 40"><g fill="#5ccb3a" stroke="#2a7a1a" stroke-width="1.3"><circle cx="14.5" cy="14.5" r="7"/><circle cx="25.5" cy="14.5" r="7"/><circle cx="14.5" cy="25.5" r="7"/><circle cx="25.5" cy="25.5" r="7"/></g><path d="M20 20 Q24 30 30 34" stroke="#2a7a1a" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="20" cy="20" r="3" fill="#8be86a"/></svg>','<svg viewBox="0 0 40 40"><path d="M8 8 Q20 3 32 8 L31 22 Q28 31 20 36 Q12 31 9 22Z" fill="#6ac83a" stroke="#2f6a1a" stroke-width="1.6" stroke-linejoin="round"/><path d="M20 6 Q28 8 30 10 L29 22 Q26 29 20 33Z" fill="#4aa82a"/></svg>','<svg viewBox="0 0 40 40"><path d="M5 9 H35 L20 34Z" fill="#3aa8e8" stroke="#145a8a" stroke-width="1.6" stroke-linejoin="round"/><path d="M11 12 H29 L20 27Z" fill="#7fd0ff"/></svg>','<svg viewBox="0 0 40 40"><path d="M20 3 L34 20 L20 37 L6 20Z" fill="#2f6fe0" stroke="#123a8a" stroke-width="1.6" stroke-linejoin="round"/><path d="M20 8 L29 20 L20 20Z" fill="#7fb0ff"/></svg>','<svg viewBox="0 0 40 40"><path d="M24 5 A15 15 0 1 0 35 27 A12 12 0 1 1 24 5Z" fill="#c050e0" stroke="#6a1a8a" stroke-width="1.6" stroke-linejoin="round"/></svg>','<svg viewBox="0 0 40 40"><polygon points="20.0,5.0 24.1,15.3 35.2,16.1 26.7,23.2 29.4,33.9 20.0,28.0 10.6,33.9 13.3,23.2 4.8,16.1 15.9,15.3" fill="#9a4ae8" stroke="#4a1a8a" stroke-width="1.6" stroke-linejoin="round"/></svg>','<svg viewBox="0 0 40 40"><text x="19" y="29" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-style="italic" font-weight="900" fill="#8fdcff" stroke="#1d5a9a" stroke-width="2.2" paint-order="stroke"><tspan font-size="24">1</tspan><tspan font-size="11" dy="0">st</tspan></text></svg>','<svg viewBox="0 0 40 40"><text x="19" y="29" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-style="italic" font-weight="900" fill="#8fdcff" stroke="#1d5a9a" stroke-width="2.2" paint-order="stroke"><tspan font-size="24">2</tspan><tspan font-size="11" dy="0">nd</tspan></text></svg>','<svg viewBox="0 0 40 40"><text x="19" y="29" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-style="italic" font-weight="900" fill="#8fdcff" stroke="#1d5a9a" stroke-width="2.2" paint-order="stroke"><tspan font-size="24">3</tspan><tspan font-size="11" dy="0">rd</tspan></text></svg>','<svg viewBox="0 0 40 40"><text x="19" y="29" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-style="italic" font-weight="900" fill="#8fdcff" stroke="#1d5a9a" stroke-width="2.2" paint-order="stroke"><tspan font-size="24">4</tspan><tspan font-size="11" dy="0">th</tspan></text></svg>','<svg viewBox="0 0 40 40"><text x="19" y="29" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-style="italic" font-weight="900" fill="#8fdcff" stroke="#1d5a9a" stroke-width="2.2" paint-order="stroke"><tspan font-size="24">5</tspan><tspan font-size="11" dy="0">th</tspan></text></svg>'];
+const PINIMG=PINI.map(v=>{const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(v.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '));return im});
+let pins=[],pinF=null,pinLast=null,pinBandOff=0;
+function tgNm(tg){return tg.k==='cap'?'王都':tg.k==='city'?cities[tg.i].n:tg.k==='bal'?bals[tg.i].n:castles[tg.id].nm}
+function pinAt(p){return tgtXY(p.tg)}
+// 仲間：ピンを見て、目標の出撃カードの時間とピンの残り時間が同じになった瞬間に出撃する（0〜2秒の遅れ）【方法はユーザー 12/8 2:11。遅れの幅は仮】
+function pinFollow(p){if(!p.al)return 0;const tg=p.tg;let n=0;
+ const okTg=tg.k==='cap'?eligible(ME):tg.k==='city'?(cities[tg.i].war&&cities[tg.i].war.a===ME):tg.k==='castle'?(castles[tg.id].a!==ME&&hostileK(ME,castles[tg.id].a)):tg.k==='bal'?S.mode==='duel':false;if(!okTg)return 0;
+ const [x1,y1]=tgtXY(tg);
+ castles.filter(c=>c.a===ME&&!c.me&&c.on&&(!p.r45||c.capt)&&rnd()*100<S.obey).forEach(c=>{
+  const q=squads.filter(q=>q.c===c.id&&q.st==='home'&&q.h>=.6&&!q.rally&&!q.res).sort((a,b)=>b.p-a.p)[0];if(!q)return;
+  const at=Math.round(p.until-cardT(c.x,c.y,x1,y1))+[0,0,0,1,1,2][Math.floor(rnd()*6)];
+  if(at<t+10+Math.floor(rnd()*30)||(tg.k==='cap'&&at<PRE))return;
+  q.res=true;q.pin=p.id;aiq.push({q,tg,at});n++});
+ return n}
+function pinSent(q,tg){const p=pins.find(p=>p.tg.k===tg.k&&p.tg.i===tg.i&&p.tg.id===tg.id&&t<=p.until);if(p&&q.a===ME&&(q.pin===p.id||q.hand))p.arr.push(q.t1)}
+function pinTick(){const L=pins.filter(p=>t>=p.until);if(!L.length)return;L.forEach(p=>{if(p.arr.length)pinLast=p});pins=pins.filter(p=>t<p.until)}
+function pinLine(){const p=pins.filter(p=>p.al).slice(-1)[0];let s='';
+ if(p)s+=`<br>ピン「${esc(p.nm)}」 ${hms(p.until-t)}・出撃 ${p.arr.length}`;
+ else if(pinLast&&t>Math.max(...pinLast.arr)){const a=pinLast.arr;s+=`<br>前のピン：${a.length}部隊・着弾の幅 ${hms(Math.max(...a)-Math.min(...a))}`}
+ return s}
+const clkS=tt=>22*3600+50*60+tt;
+function openPin(tg){closeCard();const [x,y]=tgtXY(tg);pinF={tg,tab:'al',nm:'ここを攻撃！',r45:false,ic:0,mode:'tm',h:0,m:0};drawPin()}
+function drawPin(){const F=pinF,el=$('#pinw');el.hidden=false;const [x,y]=tgtXY(F.tg);
+ const col=k=>{const max=k==='h'?23:59,v=F[k];const p=v>0?String(v-1).padStart(2,'0'):'',n=v<max?String(v+1).padStart(2,'0'):'';
+  return `<div class="dcol" data-dk="${k}"><span class="dl">${k==='h'?'時':'分'}</span><button class="dv" data-dd="${k},-1">${p}</button><div class="ds n">${String(v).padStart(2,'0')}</div><button class="dv" data-dd="${k},1">${n}</button></div>`};
+ el.innerHTML=`<div class="pinbox"><div class="pnh">同盟ピン<button class="px" id="pinX" aria-label="閉じる">${ICON.x}</button></div>
+ <div class="ptabs"><button data-pt="al" class="${F.tab==='al'?'on':''}">同盟</button><button data-pt="me" class="${F.tab==='me'?'on':''}">個人</button></div>
+ <div class="pbody"><div class="pxy n">王国#133 X:${CAPXY.x+x} Y:${CAPXY.y+y}</div><input class="pnm" id="pinNm" maxlength="20" value="${esc(F.nm)}">
+ ${F.tab==='al'?`<button class="pr45" id="pinR" aria-pressed="${F.r45}"><i>${F.r45?'✓':''}</i><span>R4＆R5にのみ表示される</span></button>`:''}
+ <div class="picons">${PINI.map((v,i)=>`<button class="pic${i===F.ic?' on':''}" data-pi="${i}">${v}</button>`).join('')}</div>
+ <div class="pset"><div class="pmode"><button data-pm="tm" class="${F.mode==='tm'?'on':''}">タイマー</button><button data-pm="dt" class="${F.mode==='dt'?'on':''}">日付指定</button></div><div class="drums">${col('h')}${col('m')}</div></div></div>
+ <button class="pok" id="pinOK">確認</button></div>`;
+ const keep=()=>{F.nm=$('#pinNm').value};
+ $('#pinX').onclick=()=>{el.hidden=true;pinF=null};
+ el.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{keep();F.tab=b.dataset.pt;drawPin()});
+ const r=$('#pinR');if(r)r.onclick=()=>{keep();F.r45=!F.r45;drawPin()};
+ el.querySelectorAll('[data-pi]').forEach(b=>b.onclick=()=>{keep();F.ic=+b.dataset.pi;drawPin()});
+ el.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{keep();if(F.mode===b.dataset.pm)return;F.mode=b.dataset.pm;
+  if(F.mode==='dt'){const c=clkS(t)+60;F.h=Math.floor(c/3600)%24;F.m=Math.floor(c/60)%60}else{F.h=0;F.m=0}drawPin()});
+ el.querySelectorAll('[data-dd]').forEach(b=>b.onclick=()=>{keep();const [k,d]=b.dataset.dd.split(',');const max=k==='h'?23:59;F[k]=Math.max(0,Math.min(max,F[k]+(+d)));drawPin()});
+ // ドラムは上下になぞっても回る
+ el.querySelectorAll('.dcol').forEach(cEl=>{let y0=null,v0=0;const k=cEl.dataset.dk,max=k==='h'?23:59;
+  cEl.addEventListener('pointerdown',e=>{y0=e.clientY;v0=F[k]});
+  cEl.addEventListener('pointermove',e=>{if(y0===null)return;const v=Math.max(0,Math.min(max,v0+Math.round((y0-e.clientY)/26)));if(v!==F[k]){F[k]=v;const d=cEl.querySelectorAll('.dv');d[0].textContent=v>0?String(v-1).padStart(2,'0'):'';d[1].textContent=v<max?String(v+1).padStart(2,'0'):'';cEl.querySelector('.ds').textContent=String(v).padStart(2,'0')}});
+  const up=()=>{y0=null};cEl.addEventListener('pointerup',up);cEl.addEventListener('pointercancel',up)});
+ $('#pinOK').onclick=()=>{keep();let dur=F.mode==='tm'?F.h*3600+F.m*60:((F.h*3600+F.m*60)-clkS(t)%86400+86400)%86400;
+  if(dur<=0){strip('時間を設定してください');return}
+  const p={id:'p'+Math.floor(rnd()*1e9),tg:F.tg,nm:(F.nm||'').trim()||'ここを攻撃！',ic:F.ic,until:t+dur,al:F.tab==='al',r45:F.r45,arr:[]};
+  if(pins.length>=5)pins.shift();pins.push(p);pinBandOff=0;el.hidden=true;pinF=null;
+  const n=pinFollow(p);
+  if(p.al&&S.role==='cmd')cmdSay(`【一斉着弾】${tgNm(p.tg)}に同盟ピン「${p.nm}」を立てました⏱ ピンの残り時間と、出撃ボタンの時間が同じ数字になった瞬間に出撃してください！`,'atk');
+  render();ui()}}
+function drawPins(){const now=t+acc;pins.forEach(p=>{if(!p.al&&false)return;const [px,py]=pinAt(p);const X=sx(px),Y=sy(py),T=cam.T;
+ const rr0=p.tg.k==='cap'?S.capR+1:p.tg.k==='city'?3.6:2.2;
+ G.save();G.strokeStyle='rgba(120,255,110,.85)';G.lineWidth=3;G.shadowColor='#6dff5a';G.shadowBlur=12;G.beginPath();G.ellipse(X,Y,T*rr0,T*rr0*K,0,0,Math.PI*2);G.stroke();G.restore();
+ const iw=Math.max(30,Math.min(56,T*3.2)),ph=Math.max(46,Math.min(96,T*4))+(p.tg.k==='cap'?Math.min(80,T*S.capR*K*.6):0);const top=Y-ph;
+ const gr=G.createLinearGradient(0,Y,0,top);gr.addColorStop(0,'rgba(120,255,110,.75)');gr.addColorStop(1,'rgba(120,255,110,.05)');G.fillStyle=gr;G.fillRect(X-iw*.16,top,iw*.32,ph);
+ const im=PINIMG[p.ic];if(im.complete&&im.naturalWidth)G.drawImage(im,X-iw/2,top-iw*.75,iw,iw);
+ const fs=13,txt1=p.nm,txt2=hms(p.until-t);G.font=`800 ${fs}px "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif`;
+ const w=Math.max(G.measureText(txt1).width,G.measureText(txt2).width+20)+22,bh=46,bx=X-w/2,by=top-iw*.75-bh-10;
+ G.fillStyle='#fff';G.strokeStyle='#c9ced8';G.lineWidth=1.5;rr(bx,by,w,bh,8);G.fill();G.stroke();
+ G.beginPath();G.moveTo(X-7,by+bh-.5);G.lineTo(X,by+bh+7);G.lineTo(X+7,by+bh-.5);G.closePath();G.fill();
+ G.textAlign='center';G.textBaseline='middle';G.fillStyle='#333';G.fillText(txt1,X,by+13);
+ G.setLineDash([3,3]);G.strokeStyle='#9aa0ad';G.beginPath();G.moveTo(bx+8,by+24);G.lineTo(bx+w-8,by+24);G.stroke();G.setLineDash([]);
+ const cx=X-G.measureText(txt2).width/2-6;G.fillStyle='#f5c330';G.beginPath();G.arc(cx,by+35,6,0,Math.PI*2);G.fill();G.strokeStyle='#8a5a0a';G.lineWidth=1.2;G.stroke();G.beginPath();G.moveTo(cx,by+35);G.lineTo(cx,by+31.5);G.moveTo(cx,by+35);G.lineTo(cx+2.6,by+36.5);G.stroke();
+ G.fillStyle='#222';G.fillText(txt2,X+8,by+35)})}
+function pinBand(){const el=$('#pinband');const p=pins.slice(-1)[0];if(!p||pinBandOff===p.id){el.hidden=true;return}el.hidden=false;
+ if(el.dataset.id!==p.id){el.dataset.id=p.id;$('#pinbi').innerHTML=PINI[p.ic]}
+ $('#pinbt').innerHTML=`${p.al?'同盟ピン':'個人ピン'}「${esc(p.nm)}」の<br>有効期限は<b class="n">${hms(p.until-t)}</b>後に切れます`}
 function openTitle(){const el=$('#scr');wasPaused=null;paused=false;closeCard&&sel&&closeCard();el.hidden=false;el.classList.add('title');
  el.innerHTML=`<div class="tbox"><div class="t1">王都争奪戦</div><div class="t2">#133 練習盤</div>
   <button class="mode me" data-role="me"><span class="mi">${FACE('#6b4fa8','#7a4fd0')}</span><span><b>個人モード</b><small>たこねこ</small></span></button>
@@ -1367,7 +1469,7 @@ function openCap(tab){capTab=tab||capTab;if(wasPaused===null)wasPaused=paused;
    <span>強さの効き方 k</span><input type="number" inputmode="decimal" step="0.1" data-cfg="k" value="${S.k}" min="1" max="3">
    <span>2軍も出す（AI）</span>${sel('two',{0:'出さない',1:'出す'},S.two?1:0)}
 
-   <span>作戦に従う割合（%）</span><input type="number" inputmode="numeric" data-cfg="obey" value="${S.obey}" min="0" max="100"><span>一斉突撃（盟主 AI）</span>${sel('autoRush',{1:'する',0:'しない'},S.autoRush?1:0)}<span>集結の待ち時間（秒）</span><input type="number" inputmode="numeric" data-cfg="rallyWait" value="${S.rallyWait}" min="60" max="600" step="60"></div></div>
+   <span>作戦に従う割合（%）</span><input type="number" inputmode="numeric" data-cfg="obey" value="${S.obey}" min="0" max="100"><span>一斉突撃（盟主 AI）</span>${sel('autoRush',{1:'する',0:'しない'},S.autoRush?1:0)}<span>禁域の出撃カードの時間</span>${sel('cardRaw',{1:'禁域の遅さを含まない',0:'禁域の遅さを含む'},S.cardRaw?1:0)}<span>集結の待ち時間（秒）</span><input type="number" inputmode="numeric" data-cfg="rallyWait" value="${S.rallyWait}" min="60" max="600" step="60"></div></div>
   <div class="box"><h3>都市</h3><div class="cfg">
    <span>隣の都市を失ったとき</span>${sel('loseMode',{evict:'駐屯は城へ戻り、王都は持ち主なし',stop:'駐屯は残るが、占領率は増えない',keep:'駐屯も占領率もそのまま'},S.loseMode)}
    <span>Lv6 どうしの隣接</span>${sel('adj6',{1:'隣接している',0:'隣接していない'},S.adj6?1:0)}
@@ -1386,7 +1488,7 @@ function openCap(tab){capTab=tab||capTab;if(wasPaused===null)wasPaused=paused;
  const pz=$('#pz');if(pz)pz.onclick=()=>{wasPaused=!wasPaused;openCap()};
  const rs=$('#rs');if(rs)rs.onclick=()=>{saveS();openTitle()};
  const rsd=$('#rsd');if(rsd)rsd.onclick=()=>{S=structuredClone(DEF);saveS();openCap('cfg')};
- el.querySelectorAll('[data-cfg]').forEach(x=>x.onchange=()=>{const k=x.dataset.cfg.split('.');let v=x.value;if(x.type==='number')v=+v;if(k[0]==='two'||k[0]==='aggr'||k[0]==='adj6'||k[0]==='autoRush')v=v==='1';
+ el.querySelectorAll('[data-cfg]').forEach(x=>x.onchange=()=>{const k=x.dataset.cfg.split('.');let v=x.value;if(x.type==='number')v=+v;if(k[0]==='two'||k[0]==='aggr'||k[0]==='adj6'||k[0]==='autoRush'||k[0]==='cardRaw')v=v==='1';
   if(k.length===2)S[k[0]][k[1]]=v;else S[k[0]]=v;saveS();if(k[0]==='role'){drawChat(true);ui()}})}
 function showResult(w){const b=`<div class="box" style="text-align:center"><h3 style="font-size:20px">${w<0?'占領した同盟なし':w===ME?'lst1 の勝ち！':`[${AL[w].tag}] の勝ち`}</h3><div class="smallnote">${t>=PRE+DUR?'時間切れ':'占領率100%'}・${clockStr(t)}</div></div>
  <div class="box">${AL.map((a,i)=>`<div class="rk"><b>${i+1}</b><div>[${a.tag}]<div class="bar"><i style="width:${a.pct}%;background:${a.i===ME?'#3f86e6':'#d9637f'}"></i></div></div><b class="n">${a.pct.toFixed(2)}%</b></div>`).join('')}</div>
@@ -1476,7 +1578,7 @@ $('#bGoCap').onclick=()=>{cam.x=0;cam.y=0;afterCam()};
 $('#bLite').onclick=()=>{S.lite=!S.lite;saveS();ui();render()};
 $('#spdBar').onclick=e=>{const b=e.target.closest('[data-sp]');if(!b)return;const v=b.dataset.sp;if(v==='p'){paused=!paused}else{S.speed=+v;paused=false;saveS()}ui()};
 $('#bCap').onclick=()=>openCap('rank');
-$('#bAlly').onclick=()=>openAlly(t>=PRE-600?'war':'rally');$('#bRally').onclick=()=>openAlly('rally');$('#contestTab').onclick=()=>{contestUntil=performance.now()+6000;ui()};$('#contest').onclick=()=>{contestUntil=0;ui()};$('#bCastle').onclick=openCastle;$('#bBag').onclick=()=>openBag('sp');
+$('#bAlly').onclick=()=>openAlly(t>=PRE-600?'war':'rally');$('#bRally').onclick=()=>openAlly('rally');$('#contestTab').onclick=()=>{contestUntil=performance.now()+6000;ui()};$('#contest').onclick=()=>{contestUntil=0;ui()};$('#bCastle').onclick=openCastle;$('#bBag').onclick=()=>openBag('sp');$('#pinbX').onclick=()=>{const p=pins.slice(-1)[0];if(p)pinBandOff=p.id;pinBand()};
 $('#chat').onclick=()=>{ordOpen?closeOrd():openOrd()};
 ['#bEvent','#bVS','#bMail','#bHero'].forEach(s=>$(s).onclick=()=>strip('練習盤では使えません'));
 
@@ -1508,7 +1610,7 @@ function loop(now){const dt=Math.min(0.1,(now-last)/1000);last=now;
  requestAnimationFrame(loop)}
 addEventListener('resize',()=>{resize();render()});
 resize();build();openTitle();requestAnimationFrame(loop);
-window.__cg={DBG,openTitle,setRP,get rp(){return rp},pend:()=>pend,ui:()=>ui(),startRally,say,aiRelocate,arriveCastle,cities:()=>cities,eligible,declare,canDeclare,takeCity,setMain,setFrost,ordDo,openOrd,cmdOp,cmdTimed,cmdCounter,planOp,marchGroups,aiq:()=>aiq,modeOf,get ord(){return ord},pend:()=>pend,rallies:()=>rallies,get cam(){return cam},render:()=>render(),get t(){return t},set speed(v){S.speed=v},tick,squads:()=>squads,castles:()=>castles,cap:()=>cap,AL,openCap,S:()=>S,build,ruins:()=>ruins,send,knockOut,posOf,openSortie,openCard,openRelo,go:()=>go(0),get sortie(){return sortie},items:()=>items,inZone,shielded,fever,cardT,route,canPlace};
+window.__cg={get pins(){return pins},get pinLast(){return pinLast},openPin,openTitle,setRP,get rp(){return rp},pend:()=>pend,ui:()=>ui(),startRally,say,aiRelocate,arriveCastle,cities:()=>cities,eligible,declare,canDeclare,takeCity,setMain,setFrost,ordDo,openOrd,cmdOp,cmdTimed,cmdCounter,planOp,marchGroups,aiq:()=>aiq,modeOf,get ord(){return ord},pend:()=>pend,rallies:()=>rallies,get cam(){return cam},render:()=>render(),get t(){return t},set speed(v){S.speed=v},tick,squads:()=>squads,castles:()=>castles,cap:()=>cap,AL,openCap,S:()=>S,build,ruins:()=>ruins,send,knockOut,posOf,openSortie,openCard,openRelo,go:()=>go(0),get sortie(){return sortie},items:()=>items,inZone,shielded,fever,cardT,route,canPlace};
 }
 
 </script>
